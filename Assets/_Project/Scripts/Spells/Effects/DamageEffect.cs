@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MageTower.Spells
 {
-    // Damages whatever was hit (if it's IDamageable). Never damages the caster.
+    // Damages whatever was hit (if it's IDamageable). Never damages the caster or its allies.
     [CreateAssetMenu(fileName = "DamageEffect", menuName = "Mage Tower/Spells/Effect: Damage", order = 20)]
     public sealed class DamageEffect : SpellEffect
     {
@@ -15,16 +15,26 @@ namespace MageTower.Spells
 
         public float Damage => damage;
 
+        // For effects built in code (crafted spells). Not saved as an asset.
+        public static DamageEffect CreateRuntime(float damage, bool ignoreInvulnerability = false)
+        {
+            var effect = CreateInstance<DamageEffect>();
+            effect.name = $"Damage {damage:0.#}";
+            effect.damage = Mathf.Max(0f, damage);
+            effect.ignoreInvulnerability = ignoreInvulnerability;
+            return effect;
+        }
+
         public override void Apply(in SpellHitContext hit)
         {
             if (hit.Collider == null) return;
 
             var target = hit.Collider.GetComponentInParent<IDamageable>();
             if (target == null) return;
-            GameObject caster = hit.Cast.CasterObject;
-            if (caster != null && target is Component component && component.transform.IsChildOf(caster.transform)) return;
+            if (target is Component component && ShouldSkip(hit.Cast, component.transform)) return;
 
-            target.TakeDamage(damage * hit.Stats.DamageMultiplier, ignoreInvulnerability);
+            DamageType type = hit.Spell != null ? hit.Spell.DamageType : DamageType.None;
+            target.TakeDamage(damage * hit.Stats.DamageMultiplier, ignoreInvulnerability, type);
         }
     }
 }

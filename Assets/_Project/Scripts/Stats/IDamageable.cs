@@ -9,7 +9,7 @@ namespace MageTower.Stats
         bool IsDead { get; }
 
         /// <summary>Returns the damage actually applied (0 if dead or invulnerable).</summary>
-        float TakeDamage(float amount, bool ignoreInvulnerability = false);
+        float TakeDamage(float amount, bool ignoreInvulnerability = false, DamageType type = DamageType.None);
     }
 
     public interface IHealable

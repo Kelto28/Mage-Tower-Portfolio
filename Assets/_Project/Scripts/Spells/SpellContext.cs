@@ -5,7 +5,13 @@ namespace MageTower.Spells
     /// <summary>Data for one cast: who, which spell, from where and toward where.</summary>
     public readonly struct SpellCastContext
     {
+        /// <summary>The player's caster. Null for casters that aren't the player (enemies, turrets).</summary>
         public readonly SpellCaster Caster;
+        /// <summary>
+        /// Root of whoever cast the spell (the mage, an enemy). Its colliders are never hit by the
+        /// spell, and its <c>Allegiance</c> decides who counts as an ally.
+        /// </summary>
+        public readonly Transform CasterRoot;
         public readonly SpellDefinition Spell;
         /// <summary>Where the spell comes out (the mage's hand or staff).</summary>
         public readonly Vector3 Origin;
@@ -17,8 +23,15 @@ namespace MageTower.Spells
 
         public SpellCastContext(SpellCaster caster, SpellDefinition spell, Vector3 origin, Vector3 direction,
             Vector3 aimPoint, SpellStats stats)
+            : this(caster, caster != null ? caster.transform : null, spell, origin, direction, aimPoint, stats)
+        {
+        }
+
+        public SpellCastContext(SpellCaster caster, Transform casterRoot, SpellDefinition spell, Vector3 origin,
+            Vector3 direction, Vector3 aimPoint, SpellStats stats)
         {
             Caster = caster;
+            CasterRoot = casterRoot;
             Spell = spell;
             Origin = origin;
             Direction = direction;
@@ -26,8 +39,11 @@ namespace MageTower.Spells
             Stats = stats;
         }
 
-        /// <summary>The caster's root object (the mage). Null if the caster was destroyed.</summary>
-        public GameObject CasterObject => Caster != null ? Caster.gameObject : null;
+        /// <summary>The caster's root object. Null if the caster was destroyed.</summary>
+        public GameObject CasterObject => CasterRoot != null ? CasterRoot.gameObject : null;
+
+        public SpellCastContext WithStats(SpellStats stats) =>
+            new SpellCastContext(Caster, CasterRoot, Spell, Origin, Direction, AimPoint, stats);
     }
 
     /// <summary>Data for one impact: where the spell hit and what.</summary>
