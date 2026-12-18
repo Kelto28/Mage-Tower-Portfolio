@@ -10,8 +10,20 @@ namespace MageTower.EditorTools
     {
         private const string ArtFolder = "Assets/_Project/Art/";
 
-        // Jump too: it's the air pose held for the whole fall.
-        private static readonly HashSet<string> LoopingClips = new HashSet<string> { "Idle", "Run", "Jump" };
+        // Jump and Fall too: air poses held while rising or falling. Cast and Land play once.
+        private static readonly HashSet<string> LoopingClips = new HashSet<string>
+        {
+            "Idle", "Walk", "Run", "Jump", "Fall", "Channel"
+        };
+
+        internal static bool IsLoopingClip(string clipName) => LoopingClips.Contains(clipName);
+
+        // Blender exports them as "Armature|Idle".
+        internal static string CleanClipName(string takeName)
+        {
+            int bar = takeName.LastIndexOf('|');
+            return bar >= 0 ? takeName.Substring(bar + 1) : takeName;
+        }
 
         private bool ShouldProcess()
         {
@@ -45,10 +57,7 @@ namespace MageTower.EditorTools
 
             foreach (ModelImporterClipAnimation clip in clips)
             {
-                // Blender exports them as "Armature|Idle".
-                string name = clip.name;
-                int bar = name.LastIndexOf('|');
-                if (bar >= 0) name = name.Substring(bar + 1);
+                string name = CleanClipName(clip.name);
                 clip.name = name;
                 clip.loopTime = LoopingClips.Contains(name);
                 clip.loopPose = false;
