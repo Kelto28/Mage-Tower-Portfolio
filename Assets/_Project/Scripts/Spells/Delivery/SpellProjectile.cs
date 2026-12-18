@@ -1,9 +1,10 @@
+using MageTower.Stats;
 using UnityEngine;
 
 namespace MageTower.Spells
 {
     // Projectile in flight. Moves each frame with a SphereCast (so it can't tunnel through
-    // walls at speed), ignores the caster and triggers, and applies the spell's effects on hit.
+    // walls at speed), ignores the caster, its allies and triggers, and applies the spell's effects on hit.
     // Spawned by ProjectileDelivery; the prefab needs no collider or Rigidbody.
     public class SpellProjectile : MonoBehaviour
     {
@@ -16,6 +17,8 @@ namespace MageTower.Spells
         private float radius;
         private float maxDistance;
         private float traveled;
+        private Vector3 spinAxis;
+        private float spinAngle;
         private bool launched;
         private bool finished;
 
@@ -28,11 +31,13 @@ namespace MageTower.Spells
         {
             cast = context;
             delivery = source;
-            casterRoot = context.Caster != null ? context.Caster.transform : null;
+            casterRoot = context.CasterRoot;
             velocity = direction.normalized * (source.Speed * context.Stats.SpeedMultiplier);
             radius = source.Radius * context.Stats.SizeMultiplier;
             maxDistance = source.MaxDistance * context.Stats.RangeMultiplier;
             traveled = 0f;
+            spinAxis = Random.onUnitSphere;
+            spinAngle = 0f;
             launched = true;
             finished = false;
 
@@ -58,7 +63,16 @@ namespace MageTower.Spells
             if (length <= 0.0001f) return;
             Vector3 direction = step / length;
 
-            if (TryFindHit(position, direction, length, out RaycastHit hit, out bool startedInside))
+            bool hitSomething = TryFindHit(position, direction, length, out RaycastHit hit, out bool startedInside);
+            float reach = hitSomething ? (startedInside ? 0f : hit.distance) : length;
+            if (SpellBlockers.TryFind(position, direction, reach, radius, casterRoot, out ISpellBlocker blocker,
+                    out SpellBlockPoint block))
+            {
+                HitBlocker(blocker, block, direction);
+                return;
+            }
+
+            if (hitSomething)
             {
                 Vector3 point = startedInside ? position : hit.point;
                 Vector3 normal = startedInside ? -direction : hit.normal;
@@ -68,7 +82,13 @@ namespace MageTower.Spells
                 return;
             }
 
-            transform.SetPositionAndRotation(position + step, Quaternion.LookRotation(direction, Vector3.up));
+            Quaternion facing = Quaternion.LookRotation(direction, Vector3.up);
+            if (delivery.SpinSpeed > 0f)
+            {
+                spinAngle = Mathf.Repeat(spinAngle + delivery.SpinSpeed * dt, 360f);
+                facing *= Quaternion.AngleAxis(spinAngle, spinAxis);
+            }
+            transform.SetPositionAndRotation(position + step, facing);
             traveled += length;
             if (traveled >= maxDistance) Finish();
         }
@@ -102,13 +122,19 @@ namespace MageTower.Spells
         {
             Transform t = other.transform;
             if (t.IsChildOf(transform)) return true;
-            return casterRoot != null && t.IsChildOf(casterRoot);
+            if (casterRoot == null) return false;
+            // Allies are flown through, so an enemy's shot isn't wasted on the enemy in front of it.
+            return t.IsChildOf(casterRoot) || Allegiance.AreAllies(casterRoot, t);
         }
 
         private void Impact(Collider other, Vector3 point, Vector3 normal, Vector3 direction)
         {
             var hit = new SpellHitContext(cast, other, point, normal, direction, velocity.magnitude);
-            if (cast.Spell != null) cast.Spell.ApplyEffects(hit);
+            if (cast.Spell != null)
+            {
+                cast.Spell.ApplyEffects(hit);
+                cast.Spell.ApplyFootprint(cast, SpellFootprint.Point(point, direction));
+            }
 
             if (delivery.ImpactPrefab != null)
             {
@@ -119,6 +145,37 @@ namespace MageTower.Spells
 
             Impacted?.Invoke(hit);
             Finish();
+        }
+
+        private void HitBlocker(ISpellBlocker blocker, in SpellBlockPoint block, Vector3 direction)
+        {
+            var blocked = new SpellBlockEvent(cast, block.Point, block.Normal, direction,
+                SpellBlockers.EstimateDamage(cast), canReflect: true);
+            SpellBlockResult result = blocker.Block(blocked);
+
+            if (result.Outcome == SpellBlockOutcome.Reflected)
+            {
+                Redirect(result.ReflectedCast, result.SpeedMultiplier);
+                return;
+            }
+
+            // Absorbed: the impact visual plays on the shield, but no effects apply.
+            if (delivery.ImpactPrefab != null)
+            {
+                GameObject impact = Instantiate(delivery.ImpactPrefab, block.Point, Quaternion.LookRotation(block.Normal));
+                Destroy(impact, delivery.ImpactLifetime);
+            }
+            Finish();
+        }
+
+        // Keeps flying from the new context's origin, owned by its caster, with a fresh range.
+        public void Redirect(in SpellCastContext context, float speedMultiplier = 1f)
+        {
+            cast = context;
+            casterRoot = context.CasterRoot;
+            velocity = context.Direction.normalized * (velocity.magnitude * speedMultiplier);
+            traveled = 0f;
+            transform.SetPositionAndRotation(context.Origin, Quaternion.LookRotation(context.Direction, Vector3.up));
         }
 
         private void Finish()
