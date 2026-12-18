@@ -17,6 +17,7 @@ namespace MageTower.Spells
         {
             Rigidbody body = hit.Body;
             if (body == null || body.isKinematic) return;
+            if (ShouldSkip(hit.Cast, body.transform)) return;
 
             Vector3 direction = Vector3.Lerp(hit.Direction, Vector3.up, upwardBias).normalized;
             body.AddForceAtPosition(direction * (impulse * hit.Stats.ForceMultiplier), hit.Point, ForceMode.Impulse);
