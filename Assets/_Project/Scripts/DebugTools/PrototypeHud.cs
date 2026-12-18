@@ -43,11 +43,14 @@ namespace MageTower.DebugTools
                     "Ratón / stick der: cámara\n" +
                     "Espacio / A: saltar (mantener = más alto)\n" +
                     "Shift / clic der / B / R1: blink\n" +
+                    "E / LT (mantener): escudo (levantarlo justo antes del impacto devuelve el proyectil)\n" +
                     "Clic izq / RT: lanzar hechizo (mantener = repetir)\n" +
-                    "1-4 / cruceta: elegir hechizo (1 misil, 2 rayo, 3 rayo canalizado)\n" +
+                    "Q / L1: crear hechizo, luego 3 componentes con 1-5 / cruceta / Y\n" +
+                    "   (1.º forma, 2.º elemento, 3.º efecto; Q otra vez cancela)\n" +
+                    "1-4 / cruceta: elegir hechizo\n" +
                     "Tab / F1 / Start: opciones de cámara\n" +
                     "Esc: liberar cursor";
-                GUI.Label(new Rect(Screen.width - 420f, Screen.height - 160f, 400f, 150f), controls, rightStyle);
+                GUI.Label(new Rect(Screen.width - 420f, Screen.height - 195f, 400f, 185f), controls, rightStyle);
             }
         }
     }

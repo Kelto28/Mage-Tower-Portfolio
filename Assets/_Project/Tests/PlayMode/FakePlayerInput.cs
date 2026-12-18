@@ -45,5 +45,13 @@ namespace MageTower.Tests
         }
 
         public int ConsumeSpellCycle() => 0;
+
+        public bool TryConsumeCraft(float bufferTime) => false;
+
+        public bool TryConsumeComponentPick(out int index)
+        {
+            index = -1;
+            return false;
+        }
     }
 }
