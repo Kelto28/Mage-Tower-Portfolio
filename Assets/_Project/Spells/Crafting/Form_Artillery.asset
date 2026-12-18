@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
+  m_Name: Form_Artillery
+  m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
+  displayName: Alud
+  description: "Forma de crafteo: artiller\xEDa de 5 rocas pesadas, m\xE1s lentas, que caen en arco sobre la mira."
+  icon: {fileID: 0}
+  color: {r: 0.65, g: 0.48, b: 0.3, a: 1}
+  manaCost: 12
+  cooldown: 1
+  repeatWhileHeld: 1
+  castMode: 0
+  manaPerSecond: 20
+  maxChannelDuration: 3
+  delivery: {fileID: 11400000, guid: 666c2f77c42fdc9409aac0dd456d60fc, type: 2}
+  damageType: 0
+  effects: []
+  tags:
+  - Proyectil
+  - Andanada

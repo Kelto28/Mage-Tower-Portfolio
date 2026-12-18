@@ -11,12 +11,14 @@ namespace MageTower.Input
     //   Look             mouse / right stick
     //   Jump             Space / South (A, Cross)
     //   Blink            Left Shift, right click / East (B, Circle), R1
+    //   Shield (hold)    E / LT, L2
     //   Cast             left click / RT, R2
     //   Pick spell       1-4 / d-pad left and right
+    //   Craft spell      Q / L1 (then 1-5 / d-pad / Y pick the components)
     //   Release cursor   Esc (click to recapture; it stays confined to the window)
     //   Options          Tab, F1 / Start
     [DefaultExecutionOrder(-100)]
-    public sealed class PlayerInputReader : MonoBehaviour, IPlayerInput
+    public sealed class PlayerInputReader : MonoBehaviour, IPlayerInput, IShieldInput
     {
         [Tooltip("Lock and hide the cursor on start.")]
         [SerializeField] private bool lockCursorOnStart = true;
@@ -26,9 +28,12 @@ namespace MageTower.Input
         private InputAction lookStickAction;
         private InputAction jumpAction;
         private InputAction blinkAction;
+        private InputAction shieldAction;
         private InputAction castAction;
         private InputAction spellSlotAction;
         private InputAction spellCycleAction;
+        private InputAction craftAction;
+        private InputAction componentPickAction;
         private InputAction unlockCursorAction;
         private InputAction relockCursorAction;
         private InputAction optionsMenuAction;
@@ -43,6 +48,8 @@ namespace MageTower.Input
         private bool suppressMouseCast;
         private int pendingSpellSlot = -1;
         private int pendingSpellCycle;
+        private float lastCraftPressedTime = float.NegativeInfinity;
+        private int pendingComponentPick = -1;
 
         public Vector2 Move { get; private set; }
 
@@ -53,6 +60,8 @@ namespace MageTower.Input
         public Vector2 LookStick { get; private set; }
 
         public bool JumpHeld => !IsGameplayBlocked && jumpAction != null && jumpAction.IsPressed();
+
+        public bool ShieldHeld => !IsGameplayBlocked && shieldAction != null && shieldAction.IsPressed();
 
         // For burst spells. With the mouse it only counts while the cursor is locked, so the
         // click that recaptures the cursor doesn't fire.
@@ -98,6 +107,10 @@ namespace MageTower.Input
             blinkAction.AddBinding("<Gamepad>/buttonEast");
             blinkAction.AddBinding("<Gamepad>/rightShoulder");
 
+            shieldAction = new InputAction("Shield", InputActionType.Button);
+            shieldAction.AddBinding("<Keyboard>/e");
+            shieldAction.AddBinding("<Gamepad>/leftTrigger");
+
             castAction = new InputAction("Cast", InputActionType.Button);
             castAction.AddBinding("<Mouse>/leftButton");
             castAction.AddBinding("<Gamepad>/rightTrigger");
@@ -107,11 +120,23 @@ namespace MageTower.Input
             spellSlotAction.AddBinding("<Keyboard>/2");
             spellSlotAction.AddBinding("<Keyboard>/3");
             spellSlotAction.AddBinding("<Keyboard>/4");
+            spellSlotAction.AddBinding("<Keyboard>/5");
 
             spellCycleAction = new InputAction("SpellCycle", InputActionType.Value);
             spellCycleAction.AddCompositeBinding("1DAxis")
                 .With("Negative", "<Gamepad>/dpad/left")
                 .With("Positive", "<Gamepad>/dpad/right");
+
+            craftAction = new InputAction("Craft", InputActionType.Button);
+            craftAction.AddBinding("<Keyboard>/q");
+            craftAction.AddBinding("<Gamepad>/leftShoulder");
+
+            componentPickAction = new InputAction("ComponentPick", InputActionType.Button);
+            componentPickAction.AddBinding("<Gamepad>/dpad/left");
+            componentPickAction.AddBinding("<Gamepad>/dpad/up");
+            componentPickAction.AddBinding("<Gamepad>/dpad/right");
+            componentPickAction.AddBinding("<Gamepad>/dpad/down");
+            componentPickAction.AddBinding("<Gamepad>/buttonNorth");
 
             unlockCursorAction = new InputAction("UnlockCursor", InputActionType.Button, "<Keyboard>/escape");
             relockCursorAction = new InputAction("RelockCursor", InputActionType.Button, "<Mouse>/leftButton");
@@ -136,6 +161,8 @@ namespace MageTower.Input
                 if (value > 0.5f) pendingSpellCycle++;
                 else if (value < -0.5f) pendingSpellCycle--;
             };
+            craftAction.performed += _ => lastCraftPressedTime = Time.time;
+            componentPickAction.performed += ctx => pendingComponentPick = ComponentPickIndex(ctx.control.name);
             unlockCursorAction.performed += _ => SetCursorLocked(false);
             relockCursorAction.performed += _ =>
             {
@@ -153,9 +180,12 @@ namespace MageTower.Input
             lookStickAction.Enable();
             jumpAction.Enable();
             blinkAction.Enable();
+            shieldAction.Enable();
             castAction.Enable();
             spellSlotAction.Enable();
             spellCycleAction.Enable();
+            craftAction.Enable();
+            componentPickAction.Enable();
             unlockCursorAction.Enable();
             relockCursorAction.Enable();
             optionsMenuAction.Enable();
@@ -168,9 +198,12 @@ namespace MageTower.Input
             lookStickAction.Disable();
             jumpAction.Disable();
             blinkAction.Disable();
+            shieldAction.Disable();
             castAction.Disable();
             spellSlotAction.Disable();
             spellCycleAction.Disable();
+            craftAction.Disable();
+            componentPickAction.Disable();
             unlockCursorAction.Disable();
             relockCursorAction.Disable();
             optionsMenuAction.Disable();
@@ -183,9 +216,12 @@ namespace MageTower.Input
             lookStickAction.Dispose();
             jumpAction.Dispose();
             blinkAction.Dispose();
+            shieldAction.Dispose();
             castAction.Dispose();
             spellSlotAction.Dispose();
             spellCycleAction.Dispose();
+            craftAction.Dispose();
+            componentPickAction.Dispose();
             unlockCursorAction.Dispose();
             relockCursorAction.Dispose();
             optionsMenuAction.Dispose();
@@ -252,7 +288,7 @@ namespace MageTower.Input
             return false;
         }
 
-        // Slot picked with 1-4, zero-based.
+        // Slot picked with 1-5, zero-based.
         public bool TryConsumeSpellSlot(out int slot)
         {
             slot = pendingSpellSlot;
@@ -266,6 +302,38 @@ namespace MageTower.Input
             int steps = pendingSpellCycle;
             pendingSpellCycle = 0;
             return IsGameplayBlocked ? 0 : steps;
+        }
+
+        public bool TryConsumeCraft(float bufferTime)
+        {
+            if (IsGameplayBlocked) return false;
+            if (Time.time - lastCraftPressedTime <= bufferTime)
+            {
+                lastCraftPressedTime = float.NegativeInfinity;
+                return true;
+            }
+            return false;
+        }
+
+        // d-pad left 0, up 1, right 2, down 3; Y / Triangle 4.
+        public bool TryConsumeComponentPick(out int index)
+        {
+            index = pendingComponentPick;
+            pendingComponentPick = -1;
+            return index >= 0 && !IsGameplayBlocked;
+        }
+
+        private static int ComponentPickIndex(string controlName)
+        {
+            switch (controlName)
+            {
+                case "left": return 0;
+                case "up": return 1;
+                case "right": return 2;
+                case "down": return 3;
+                case "buttonNorth": return 4;
+                default: return -1;
+            }
         }
 
         private void OnCastPerformed(InputAction.CallbackContext context)
@@ -292,6 +360,8 @@ namespace MageTower.Input
                 lastCastPressedTime = float.NegativeInfinity;
                 pendingSpellSlot = -1;
                 pendingSpellCycle = 0;
+                lastCraftPressedTime = float.NegativeInfinity;
+                pendingComponentPick = -1;
             }
             else
             {

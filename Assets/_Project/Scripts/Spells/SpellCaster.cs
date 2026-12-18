@@ -38,9 +38,9 @@ namespace MageTower.Spells
         [SerializeField] private int startingSlot;
 
         [Header("Origin and aiming")]
-        [Tooltip("Where spells come out (e.g. the staff tip). Empty = use the offset.")]
+        [Tooltip("Fixed spawn point. Empty = the best SpellFocus in the mage's children (the staff gem), or the offset if there's none.")]
         [SerializeField] private Transform castOrigin;
-        [Tooltip("Spawn point relative to the mage (x = right, y = up, z = forward) when no origin is set.")]
+        [Tooltip("Spawn point relative to the mage (x = right, y = up, z = forward) when there's no origin or SpellFocus.")]
         [SerializeField] private Vector3 castOriginOffset = new Vector3(0.3f, 1.35f, 0.55f);
         [Tooltip("Layers considered when finding the aim point from the camera.")]
         [SerializeField] private LayerMask aimMask = ~0;
@@ -76,12 +76,16 @@ namespace MageTower.Spells
         private readonly List<float> readyTimes = new List<float>();
         private readonly List<float> cooldownDurations = new List<float>();
         private readonly RaycastHit[] aimHits = new RaycastHit[16];
+        private readonly List<SpellFocus> foci = new List<SpellFocus>();
+        private int fociVersion = -1;
+        private SpellFocus activeFocus;
 
         private IPlayerInput input;
         private Mana mana;
         private Health health;
         private MageMotor motor;
         private BlinkAbility blink;
+        private SpellShield shield;
         private Transform cameraTransform;
 
         private int activeSlot;
@@ -121,6 +125,7 @@ namespace MageTower.Spells
             health = GetComponent<Health>();
             motor = GetComponent<MageMotor>();
             blink = GetComponent<BlinkAbility>();
+            shield = GetComponent<SpellShield>();
             GetComponents(componentModifiers);
             SyncCooldownSlots();
             activeSlot = Mathf.Clamp(startingSlot, 0, Mathf.Max(0, spells.Count - 1));
@@ -156,14 +161,16 @@ namespace MageTower.Spells
 
         private void HandleSlotInput()
         {
+            // Consumed even with no spells, so an old press isn't left waiting for something else to read it.
+            bool picked = input.TryConsumeSpellSlot(out int slot);
+            int steps = input.ConsumeSpellCycle();
             if (spells.Count == 0) return;
 
-            if (input.TryConsumeSpellSlot(out int slot) && slot < spells.Count)
+            if (picked && slot < spells.Count)
             {
                 SetActiveSlot(slot);
             }
 
-            int steps = input.ConsumeSpellCycle();
             if (steps != 0 && spells.Count > 1)
             {
                 int count = spells.Count;
@@ -182,6 +189,7 @@ namespace MageTower.Spells
             if (!IsReady(slot)) return Fail(spell, CastFailReason.Cooldown);
 
             SpellCastContext context = BuildContext(spell);
+            SpellStats stats = context.Stats;
 
             // Validate first, charge after: a cancelled cast costs no mana.
             if (!spell.Delivery.CanCast(context)) return Fail(spell, CastFailReason.InvalidTarget);
@@ -306,6 +314,7 @@ namespace MageTower.Spells
             if (input != null && input.IsGameplayBlocked) return true;
             if (health != null && health.IsDead) return true;
             if (!castWhileBlinking && blink != null && blink.IsBlinking) return true;
+            if (shield != null && shield.IsRaised) return true;
             return motor != null && motor.IsUnderExternalControl && (blink == null || !blink.IsBlinking);
         }
 
@@ -333,7 +342,7 @@ namespace MageTower.Spells
         // Spawn point, pulled back if the mage is pressed against a wall.
         private Vector3 ResolveOrigin()
         {
-            Vector3 desired = castOrigin != null ? castOrigin.position : transform.TransformPoint(castOriginOffset);
+            Vector3 desired = GetUnclampedOrigin();
             Vector3 chest = transform.position + Vector3.up * Mathf.Max(0.1f, castOriginOffset.y);
             Vector3 toDesired = desired - chest;
             float length = toDesired.magnitude;
@@ -344,6 +353,27 @@ namespace MageTower.Spells
                 return chest + toDesired / length * Mathf.Max(0f, hit.distance - 0.05f);
             }
             return desired;
+        }
+
+        private Vector3 GetUnclampedOrigin()
+        {
+            if (castOrigin != null) return castOrigin.position;
+            SpellFocus focus = ActiveFocus;
+            return focus != null ? focus.Position : transform.TransformPoint(castOriginOffset);
+        }
+
+        public SpellFocus ActiveFocus
+        {
+            get
+            {
+                if (fociVersion != SpellFocus.Version)
+                {
+                    fociVersion = SpellFocus.Version;
+                    GetComponentsInChildren(false, foci);
+                    activeFocus = SpellFocus.PickBest(foci);
+                }
+                return activeFocus;
+            }
         }
 
         // Point under the screen center and the direction from the origin to it.
@@ -452,6 +482,43 @@ namespace MageTower.Spells
             ActiveSlotChanged?.Invoke(activeSlot);
         }
 
+        // Puts a crafted spell in slot 0 and makes it active; the others move down one slot and the
+        // oldest beyond maxSlots is dropped. A spell already in a slot moves up, keeping its cooldown.
+        public void AddCraftedSpell(SpellDefinition spell, int maxSlots)
+        {
+            if (spell == null) return;
+            EndChannel();
+            SyncCooldownSlots();
+
+            float readyTime = 0f;
+            float duration = 0f;
+            int existing = spells.IndexOf(spell);
+            if (existing >= 0)
+            {
+                readyTime = readyTimes[existing];
+                duration = cooldownDurations[existing];
+                spells.RemoveAt(existing);
+                readyTimes.RemoveAt(existing);
+                cooldownDurations.RemoveAt(existing);
+            }
+
+            spells.Insert(0, spell);
+            readyTimes.Insert(0, readyTime);
+            cooldownDurations.Insert(0, duration);
+
+            int keep = Mathf.Max(1, maxSlots);
+            while (spells.Count > keep)
+            {
+                int last = spells.Count - 1;
+                spells.RemoveAt(last);
+                readyTimes.RemoveAt(last);
+                cooldownDurations.RemoveAt(last);
+            }
+
+            activeSlot = 0;
+            ActiveSlotChanged?.Invoke(activeSlot);
+        }
+
         public void SetMultipliers(float manaCost, float cooldown, float damage)
         {
             manaCostMultiplier = Mathf.Max(0f, manaCost);
@@ -495,7 +562,8 @@ namespace MageTower.Spells
 
         private void OnDrawGizmosSelected()
         {
-            Vector3 origin = castOrigin != null ? castOrigin.position : transform.TransformPoint(castOriginOffset);
+            fociVersion = -1;
+            Vector3 origin = GetUnclampedOrigin();
             Gizmos.color = new Color(1f, 0.6f, 0.2f, 0.9f);
             Gizmos.DrawWireSphere(origin, 0.08f);
             Gizmos.DrawLine(origin, origin + transform.forward * 1.5f);

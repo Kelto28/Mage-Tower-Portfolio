@@ -19,6 +19,9 @@ namespace MageTower.Gameplay
         [Tooltip("Flash duration (s).")]
         [Min(0.01f)]
         [SerializeField] private float flashDuration = 0.12f;
+        [Tooltip("How strongly a slow or root tints the model with the spell's color (0 = not at all).")]
+        [Range(0f, 1f)]
+        [SerializeField] private float slowTintStrength = 0.6f;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -26,7 +29,10 @@ namespace MageTower.Gameplay
         private Renderer[] renderers;
         private Collider[] colliders;
         private MaterialPropertyBlock block;
+        private Color[] baseColors;
         private float flashTimer;
+        private bool tinted;
+        private MovementStatus movementStatus;
 
         private void Awake()
         {
@@ -35,6 +41,12 @@ namespace MageTower.Gameplay
             renderers = root.GetComponentsInChildren<Renderer>();
             colliders = GetComponentsInChildren<Collider>();
             block = new MaterialPropertyBlock();
+            baseColors = new Color[renderers.Length];
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Material material = renderers[i].sharedMaterial;
+                baseColors[i] = material != null && material.HasProperty(BaseColorId) ? material.GetColor(BaseColorId) : Color.white;
+            }
         }
 
         private void OnEnable()
@@ -69,24 +81,34 @@ namespace MageTower.Gameplay
 
         private void Update()
         {
-            if (flashTimer <= 0f) return;
-            flashTimer -= Time.deltaTime;
-
+            if (flashTimer > 0f) flashTimer -= Time.deltaTime;
             bool flashing = flashTimer > 0f;
-            foreach (Renderer r in renderers)
+
+            // MovementStatus is added by the first slow, so look for it until it shows up.
+            if (movementStatus == null) TryGetComponent(out movementStatus);
+            Color slowTint = movementStatus != null ? movementStatus.Tint : Color.clear;
+            bool slowed = slowTint.a > 0f && slowTintStrength > 0f;
+
+            if (!flashing && !slowed)
             {
-                if (flashing)
-                {
-                    r.GetPropertyBlock(block);
-                    block.SetColor(BaseColorId, flashColor);
-                    r.SetPropertyBlock(block);
-                }
-                else
+                if (tinted)
                 {
                     // Without a property block the material color comes back.
-                    r.SetPropertyBlock(null);
+                    foreach (Renderer r in renderers) r.SetPropertyBlock(null);
+                    tinted = false;
                 }
+                return;
             }
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Color color = flashing ? flashColor : Color.Lerp(baseColors[i], slowTint, slowTintStrength * slowTint.a);
+                Renderer r = renderers[i];
+                r.GetPropertyBlock(block);
+                block.SetColor(BaseColorId, color);
+                r.SetPropertyBlock(block);
+            }
+            tinted = true;
         }
     }
 }

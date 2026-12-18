@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11783a193f49b034498320e589569fa7, type: 3}
+  m_Name: Form_Fan_Delivery
+  m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.ProjectileDelivery
+  speed: 30
+  maxDistance: 40
+  gravityScale: 0
+  radius: 0.15
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  count: 3
+  spreadAngle: 20
+  projectilePrefab: {fileID: 0}
+  impactPrefab: {fileID: 6181530100356946966, guid: 94b9833f579be1944a45db7ef53775b3, type: 3}
+  impactLifetime: 1.5

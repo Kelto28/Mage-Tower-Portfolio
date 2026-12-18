@@ -83,6 +83,7 @@ namespace MageTower.Spells
         {
             var path = new List<Vector3>(RawPath.Capacity);
             BeamTrace trace = Trace(context, path, applyEffects: true, spawnImpacts: true);
+            if (context.Spell != null) context.Spell.ApplyFootprint(context, SpellFootprint.Line(context.Origin, trace.EndPoint));
 
             BeamVisual visual = CreateVisual(context);
             visual.Show(path, trace, visualWidth * context.Stats.SizeMultiplier);
@@ -121,7 +122,7 @@ namespace MageTower.Spells
             float length = range * context.Stats.RangeMultiplier;
             float sweepRadius = radius * context.Stats.SizeMultiplier;
             int maxPierce = Mathf.Max(0, pierceCount + context.Stats.ExtraPierce);
-            Transform caster = context.Caster != null ? context.Caster.transform : null;
+            Transform caster = context.CasterRoot;
 
             RawPath.Clear();
             if (pathShaper != null) pathShaper.BuildPath(context, length, RawPath);
@@ -147,6 +148,10 @@ namespace MageTower.Spells
                 Vector3 direction = toB / segmentLength;
                 lastDirection = direction;
 
+                // A shield on this segment cuts the beam there; only what's in front of it gets hit.
+                bool shielded = SpellBlockers.TryFind(a, direction, segmentLength, sweepRadius, caster,
+                    out ISpellBlocker blocker, out SpellBlockPoint block);
+
                 int count = Physics.SphereCastNonAlloc(a, sweepRadius, direction, CastBuffer, segmentLength,
                     hitMask, QueryTriggerInteraction.Ignore);
                 SortedHits.Clear();
@@ -156,6 +161,7 @@ namespace MageTower.Spells
                 for (int i = 0; i < SortedHits.Count; i++)
                 {
                     RaycastHit hit = SortedHits[i];
+                    if (shielded && hit.distance >= block.Distance) break;
                     Collider other = hit.collider;
                     if (other == null) continue;
                     if (caster != null && other.transform.IsChildOf(caster)) continue;
@@ -183,6 +189,18 @@ namespace MageTower.Spells
                     pierced++;
                 }
 
+                if (shielded)
+                {
+                    if (applyEffects)
+                    {
+                        blocker.Block(new SpellBlockEvent(context, block.Point, block.Normal, direction,
+                            SpellBlockers.EstimateDamage(context), canReflect: false));
+                    }
+                    Vector3 end = a + direction * block.Distance;
+                    visiblePath.Add(end);
+                    return new BeamTrace(end, block.Normal, true, hitCount);
+                }
+
                 visiblePath.Add(RawPath[s + 1]);
             }
 
@@ -197,8 +215,7 @@ namespace MageTower.Spells
             {
                 SpellStats stats = context.Stats;
                 stats.DamageMultiplier *= Mathf.Pow(1f - damageFalloffPerPierce, hitIndex);
-                hitCast = new SpellCastContext(context.Caster, context.Spell, context.Origin, context.Direction,
-                    context.AimPoint, stats);
+                hitCast = context.WithStats(stats);
             }
 
             var hit = new SpellHitContext(hitCast, other, point, normal, direction, 0f);
@@ -218,7 +235,7 @@ namespace MageTower.Spells
             GameObject instance = beamPrefab != null
                 ? Instantiate(beamPrefab, context.Origin, Quaternion.identity)
                 : new GameObject();
-            instance.name = $"Rayo ({context.Spell.DisplayName})";
+            instance.name = $"Beam ({context.Spell.DisplayName})";
 
             if (!instance.TryGetComponent(out BeamVisual visual))
             {
@@ -252,6 +269,10 @@ namespace MageTower.Spells
                 if (apply) nextTick = Mathf.Max(0f, nextTick) + delivery.tickInterval;
 
                 BeamTrace trace = delivery.Trace(context, path, apply, spawnImpacts: false);
+                if (apply && context.Spell != null)
+                {
+                    context.Spell.ApplyFootprint(context, SpellFootprint.Line(context.Origin, trace.EndPoint));
+                }
                 visual.Show(path, trace, delivery.visualWidth * context.Stats.SizeMultiplier);
                 return true;
             }

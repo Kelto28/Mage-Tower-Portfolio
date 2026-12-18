@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 102480c5447fa1345893d9a5165b68ea, type: 3}
+  m_Name: Component_Arcane
+  m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellComponent
+  displayName: Arcano
+  color: {r: 0.72, g: 0.48, b: 1, a: 1}
+  icon: {fileID: 0}
+  formTemplate: {fileID: 11400000, guid: a2dcd6798b8579e41a26de7549ff9964, type: 2}
+  formName: Rayo
+  formDamageMultiplier: 1.2
+  damageType: 3
+  baseDamage: 18
+  elementName: arcano
+  specialEffects:
+  - {fileID: 11400000, guid: ae39eb03a93a7594ab94c7b9fb76b4d0, type: 2}
+  effectName: encadenante
+  effectDamageMultiplier: 0.9
+  effectExtraManaCost: 3
+  effectExtraCooldown: 0
