@@ -14,6 +14,8 @@ namespace MageTower.Stats
 
         public bool IsDead { get; private set; }
         public bool IsInvulnerable => Time.time < invulnerableUntil;
+        // Type of the last hit that did damage.
+        public DamageType LastDamageType { get; private set; }
         public float InvulnerabilityTime => invulnerabilityTime;
 
         public void SetInvulnerabilityTime(float seconds) => invulnerabilityTime = Mathf.Max(0f, seconds);
@@ -34,7 +36,7 @@ namespace MageTower.Stats
         protected override bool CanRegenerate() => !IsDead;
 
         // Returns 0 if already dead or invulnerable.
-        public float TakeDamage(float amount, bool ignoreInvulnerability = false)
+        public float TakeDamage(float amount, bool ignoreInvulnerability = false, DamageType type = DamageType.None)
         {
             if (IsDead || amount <= 0f) return 0f;
             if (!ignoreInvulnerability && IsInvulnerable) return 0f;
@@ -42,6 +44,7 @@ namespace MageTower.Stats
             float applied = Remove(amount);
             if (applied > 0f)
             {
+                LastDamageType = type;
                 invulnerableUntil = Time.time + invulnerabilityTime;
                 Damaged?.Invoke(applied);
             }
