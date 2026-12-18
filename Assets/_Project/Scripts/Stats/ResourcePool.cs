@@ -20,21 +20,37 @@ namespace MageTower.Stats
         [SerializeField] protected float regenDelay = 1f;
 
         private float current;
+        private bool initialized;
         private float lastLossTime = float.NegativeInfinity;
 
-        public float Current => current;
+        public float Current
+        {
+            get
+            {
+                EnsureInitialized();
+                return current;
+            }
+        }
+
         public float Max => maxValue;
-        public float Normalized => maxValue > 0f ? current / maxValue : 0f;
-        public bool IsFull => current >= maxValue;
-        public bool IsEmpty => current <= 0f;
+        public float Normalized => maxValue > 0f ? Current / maxValue : 0f;
+        public bool IsFull => Current >= maxValue;
+        public bool IsEmpty => Current <= 0f;
         public float RegenPerSecond => regenPerSecond;
         public float RegenDelay => regenDelay;
 
         // (current, max, delta)
         public event Action<float, float, float> Changed;
 
-        protected virtual void Awake()
+        protected virtual void Awake() => EnsureInitialized();
+
+        // Also runs on the first read or change, so a pool configured before Awake (a config applied
+        // early, or Edit Mode, where Awake never runs) starts from its start value instead of 0.
+        // Starting from 0 would count as a death for Health.
+        private void EnsureInitialized()
         {
+            if (initialized) return;
+            initialized = true;
             current = startValue < 0f ? maxValue : Mathf.Clamp(startValue, 0f, maxValue);
         }
 
@@ -42,7 +58,7 @@ namespace MageTower.Stats
         {
             if (regenPerSecond > 0f && !IsFull && CanRegenerate() && Time.time - lastLossTime >= regenDelay)
             {
-                SetValue(current + regenPerSecond * Time.deltaTime);
+                SetValue(Current + regenPerSecond * Time.deltaTime);
             }
         }
 
@@ -52,29 +68,29 @@ namespace MageTower.Stats
         public float Add(float amount)
         {
             if (amount <= 0f) return 0f;
-            float before = current;
-            SetValue(current + amount);
+            float before = Current;
+            SetValue(before + amount);
             return current - before;
         }
 
         public float Remove(float amount)
         {
             if (amount <= 0f) return 0f;
-            float before = current;
+            float before = Current;
             lastLossTime = Time.time;
-            SetValue(current - amount);
+            SetValue(before - amount);
             return before - current;
         }
 
         public bool TrySpend(float amount)
         {
             if (amount <= 0f) return true;
-            if (current + 0.0001f < amount) return false;
+            if (Current + 0.0001f < amount) return false;
             Remove(amount);
             return true;
         }
 
-        public bool Has(float amount) => current + 0.0001f >= amount;
+        public bool Has(float amount) => Current + 0.0001f >= amount;
 
         public void Refill() => SetValue(maxValue);
 
@@ -84,7 +100,7 @@ namespace MageTower.Stats
             newMax = Mathf.Max(1f, newMax);
             float ratio = Normalized;
             maxValue = newMax;
-            SetValue(keepRatio ? ratio * maxValue : current);
+            SetValue(keepRatio ? ratio * maxValue : Current);
         }
 
         // Meant for scene setup. During play prefer Add/Remove: SetCurrent doesn't pause regeneration.
@@ -98,6 +114,7 @@ namespace MageTower.Stats
 
         protected void SetValue(float value)
         {
+            EnsureInitialized();
             float clamped = Mathf.Clamp(value, 0f, maxValue);
             float delta = clamped - current;
             current = clamped;

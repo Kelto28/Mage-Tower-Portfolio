@@ -23,6 +23,14 @@ namespace MageTower.Tests
         public void TearDown() => Object.DestroyImmediate(go);
 
         [Test]
+        public void ConfiguringBeforeAwake_StartsAlive()
+        {
+            // SetUp configures the pool before Awake (which never runs here): that must not count as a death.
+            Assert.That(health.IsDead, Is.False);
+            Assert.That(health.Current, Is.EqualTo(100f));
+        }
+
+        [Test]
         public void TakeDamage_ReturnsAmountApplied()
         {
             float applied = health.TakeDamage(30f);
