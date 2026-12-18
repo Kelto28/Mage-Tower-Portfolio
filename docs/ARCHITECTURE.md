@@ -97,13 +97,39 @@ Deliveries decide how the spell reaches its target and call `ApplyEffects` with 
 
 Adding a spell type means one new subclass of `SpellDelivery` or `SpellEffect` with a `CreateAssetMenu` attribute.
 
+### Crafting
+
+Crafted spells are built at runtime from the same pieces. A `SpellComponent` asset has one trait per slot: a form (a template `SpellDefinition` with the delivery, cast mode and costs), an element (damage type and base damage) and a special effect (extra `SpellEffect`s plus mana and cooldown). `SpellForge.Craft(form, element, effect)` copies the form's template, gives it the element's color and damage type, and adds a damage effect of `base × form multiplier × effect multiplier` followed by the special effects. `SpellCrafter` reads the craft key and three picks, and hands the result to `SpellCaster.AddCraftedSpell`, which keeps the newest spells in the first slots. The damage type travels with every hit, so enemies or the environment can react to it later.
+
+Besides per-hit effects, a delivery reports the shape the spell covered as a `SpellFootprint` (a point for a projectile impact, a line from the mage to where a beam stopped, a cone) through `SpellEffect.ApplyFootprint`. Effects that care about area use it: `DifficultTerrainEffect` turns the footprint into a `DifficultTerrainZone` (disc, strip or sector) that slows everything standing on it, the caster included. Slows go through `MovementStatus`, one per mover, where the strongest active entry wins; `MageMotor` multiplies its speed by it and `SlowEffect` (chains, freeze) adds entries. Terrain that raises geometry (earth walls) would be another effect reading the same footprint.
+
+### Blocking
+
+The shield is not a collider. A collider on the mage would push the character controller, catch hits from every side and need layer rules to let the mage's own spells out. Instead, an `ISpellBlocker` registers with `SpellBlockers` while it is up, and projectiles and beams ask it for the closest blocker along each step before trusting their physics hit. `SpellShield` answers with a sphere-cap test (only its front arc counts), skips spells cast by its owner, and either absorbs the spell (no effects apply) or reflects a projectile by handing it a new `SpellCastContext` with the mage as caster. Any future barrier or enemy shield plugs into the same interface.
+
+## Enemies
+
+```mermaid
+flowchart LR
+    Sense[Enemy<br/>line of sight, distance] -->|EnemyPerception| Brain[EnemyBrain<br/>plain C# state machine]
+    Brain -->|state| Move[Enemy<br/>NavMeshAgent movement]
+    Brain -->|FireRequested| Cast[EnemySpellCaster<br/>spell asset from the staff gem]
+    Brain -->|IsWindingUp| Fx[EnemyFeedback<br/>warning glow, flash, death]
+```
+
+`EnemyBrain` holds the states (Idle, Patrol, Chase, Attack, Stagger, Dead) and the attack cycle: a warning (windup) before every shot, then a cooldown. It knows nothing about Unity objects, so the EditMode tests feed it perceptions frame by frame. `Enemy` senses the world, moves with an optional `NavMeshAgent` (without one it's a turret) and fires through `EnemySpellCaster`, which builds a `SpellCastContext` with the enemy as `CasterRoot` and no `SpellCaster`. Enemies fire the same spell assets as the mage.
+
+`Allegiance` puts objects on a team. Projectiles fly through allies of their caster and `DamageEffect` never hurts them, so enemies don't shoot each other. Objects without one are neutral, except the player, found by tag.
+
+`WaveDirector` runs the arena: countdown, spawns at the points farthest from the mage, waits for the wave to be cleared, and declares victory after the last one. If the mage dies, that wave's enemies and shots are removed and the wave starts again once the mage respawns. `WaveProgress` holds the bookkeeping as plain C#. `ArenaHud` shows it and the victory screen.
+
 ## Levels
 
 Each scene has a `LevelSetup` that finds or spawns the mage and applies a `MageConfig`. `LevelLoader` loads scenes with an optional config for the next one, and `MageConfig.CaptureFrom` snapshots the mage so health and mana carry over through a portal. Every block of a config has an apply toggle, so a level only overrides what it cares about.
 
 ## Editor tools
 
-`MageTower.Editor` holds generators for the prototype scene, the main menu, prefabs and default spell assets. They run once; after that the generated assets are edited by hand and the tools ask before overwriting anything.
+`MageTower.Editor` holds generators for the prototype scene, the arena (with a baked NavMesh), the main menu, prefabs and default spell and enemy assets. They run once; after that the generated assets are edited by hand and the tools ask before overwriting anything.
 
 ## Tests
 
