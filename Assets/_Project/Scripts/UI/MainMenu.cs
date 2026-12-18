@@ -20,6 +20,8 @@ namespace MageTower.UI
         [Header("Game scene")]
         [Tooltip("Scene loaded by \"Jugar\" (Play). It must be in the Build Profiles scene list.")]
         [SerializeField] private string gameSceneName = "Prototype";
+        [Tooltip("Scene loaded by \"Arena\". Empty, or not in the Build Profiles list = no Arena button.")]
+        [SerializeField] private string arenaSceneName = "Arena";
 
         [Header("Panels")]
         [Tooltip("Panel with the main buttons.")]
@@ -32,6 +34,8 @@ namespace MageTower.UI
         [Header("Main panel buttons")]
         [Tooltip("Loads the game scene.")]
         [SerializeField] private Button playButton;
+        [Tooltip("Loads the arena scene. Empty = a copy of the Play button is added under it at runtime.")]
+        [SerializeField] private Button arenaButton;
         [Tooltip("Opens the options panel.")]
         [SerializeField] private Button optionsButton;
         [Tooltip("Opens the instructions panel.")]
@@ -64,8 +68,10 @@ namespace MageTower.UI
         private void Awake()
         {
             EnsureEventSystem();
+            SetUpArenaButton();
 
             if (playButton != null) playButton.onClick.AddListener(Play);
+            if (arenaButton != null) arenaButton.onClick.AddListener(PlayArena);
             if (optionsButton != null) optionsButton.onClick.AddListener(ShowOptions);
             if (howToPlayButton != null) howToPlayButton.onClick.AddListener(ShowHowToPlay);
             if (exitButton != null)
@@ -124,6 +130,44 @@ namespace MageTower.UI
                 return;
             }
             LevelLoader.Load(gameSceneName);
+        }
+
+        public void PlayArena()
+        {
+            if (string.IsNullOrEmpty(arenaSceneName) || !Application.CanStreamedLevelBeLoaded(arenaSceneName)) return;
+            LevelLoader.Load(arenaSceneName);
+        }
+
+        // Menus generated before the arena existed have no Arena button: copy Play's look and
+        // place it right below. Hidden when the scene isn't in the build.
+        private void SetUpArenaButton()
+        {
+            bool available = !string.IsNullOrEmpty(arenaSceneName) && Application.CanStreamedLevelBeLoaded(arenaSceneName);
+            if (arenaButton != null)
+            {
+                arenaButton.gameObject.SetActive(available);
+                return;
+            }
+            if (!available || playButton == null) return;
+
+            arenaButton = Instantiate(playButton, playButton.transform.parent);
+            arenaButton.name = "Arena";
+            // Drop any click handlers set up in the Inspector for Play.
+            arenaButton.onClick = new Button.ButtonClickedEvent();
+            arenaButton.transform.SetSiblingIndex(playButton.transform.GetSiblingIndex() + 1);
+            var label = arenaButton.GetComponentInChildren<Text>();
+            if (label != null) label.text = "Arena";
+
+            // Make room in the button column for one more button.
+            if (playButton.transform.parent is RectTransform column &&
+                column.TryGetComponent(out VerticalLayoutGroup layout))
+            {
+                // The layout may not have run yet in Awake, so prefer the LayoutElement's height.
+                float height = playButton.TryGetComponent(out LayoutElement element) && element.preferredHeight > 0f
+                    ? element.preferredHeight
+                    : ((RectTransform)playButton.transform).rect.height;
+                column.sizeDelta += new Vector2(0f, height + layout.spacing);
+            }
         }
 
         public void Exit()

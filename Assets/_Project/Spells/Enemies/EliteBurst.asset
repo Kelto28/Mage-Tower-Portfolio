@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
+  m_Name: EliteBurst
+  m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
+  displayName: "R\xE1faga \xE9lite"
+  description: Tres misiles en abanico.
+  icon: {fileID: 0}
+  color: {r: 0.85, g: 0.3, b: 1, a: 1}
+  manaCost: 0
+  cooldown: 0
+  repeatWhileHeld: 1
+  castMode: 0
+  manaPerSecond: 20
+  maxChannelDuration: 3
+  delivery: {fileID: 11400000, guid: fb60aca91ba7b5643a110cf5b4cf82dc, type: 2}
+  damageType: 0
+  effects:
+  - {fileID: 11400000, guid: 1b6f3e0229738e241bc6a795f5e5c5da, type: 2}
+  tags:
+  - Proyectil
+  - Enemigo

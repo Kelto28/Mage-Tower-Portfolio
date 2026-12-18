@@ -23,6 +23,7 @@ namespace MageTower.EditorTools
         private const string SceneFolder = "Assets/_Project/Scenes";
         private const string MenuScenePath = SceneFolder + "/MainMenu.unity";
         private const string GameScenePath = SceneFolder + "/Prototype.unity";
+        private const string ArenaScenePath = SceneFolder + "/Arena.unity";
 
         // Palette shared by every generated control.
         private static readonly Color BackgroundColor = new Color(0.07f, 0.06f, 0.12f);
@@ -78,15 +79,16 @@ namespace MageTower.EditorTools
         public static void AddGameScenesToBuildProfiles()
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            scenes.RemoveAll(s => s.path == MenuScenePath || s.path == GameScenePath);
+            scenes.RemoveAll(s => s.path == MenuScenePath || s.path == GameScenePath || s.path == ArenaScenePath);
 
             int index = 0;
             if (File.Exists(MenuScenePath)) scenes.Insert(index++, new EditorBuildSettingsScene(MenuScenePath, true));
-            if (File.Exists(GameScenePath)) scenes.Insert(index, new EditorBuildSettingsScene(GameScenePath, true));
+            if (File.Exists(GameScenePath)) scenes.Insert(index++, new EditorBuildSettingsScene(GameScenePath, true));
             else Debug.LogWarning("[Mage Tower] " + GameScenePath + " does not exist: create the game scene so that \"Jugar\" works.");
+            if (File.Exists(ArenaScenePath)) scenes.Insert(index, new EditorBuildSettingsScene(ArenaScenePath, true));
 
             EditorBuildSettings.scenes = scenes.ToArray();
-            Debug.Log("[Mage Tower] Scene list: MainMenu first, then Prototype.");
+            Debug.Log("[Mage Tower] Scene list: MainMenu first, then Prototype and Arena.");
         }
 
         // Scene
@@ -109,20 +111,21 @@ namespace MageTower.EditorTools
             var menu = canvasRect.gameObject.AddComponent<MainMenu>();
 
             // Title, always visible above the panels.
-            Text title = CreateText("Titulo", canvasRect, font, 120, TextAnchor.MiddleCenter, AccentColor, true);
+            Text title = CreateText("Title", canvasRect, font, 120, TextAnchor.MiddleCenter, AccentColor, true);
             title.text = "MAGE TOWER";
             SetAnchored(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(1400f, 170f));
 
             // --- Main panel ---
-            RectTransform mainPanel = CreatePanel("PanelPrincipal", canvasRect, new Vector2(480f, 400f), new Vector2(0f, -90f),
+            RectTransform mainPanel = CreatePanel("MainPanel", canvasRect, new Vector2(480f, 480f), new Vector2(0f, -110f),
                 false, 20, new RectOffset(0, 0, 0, 0));
-            Button play = CreateButton("Jugar", mainPanel, font, "Jugar");
-            Button options = CreateButton("Opciones", mainPanel, font, "Opciones");
-            Button howToPlay = CreateButton("ComoJugar", mainPanel, font, "Cómo jugar");
-            Button exit = CreateButton("Salir", mainPanel, font, "Salir");
+            Button play = CreateButton("Play", mainPanel, font, "Jugar");
+            Button arena = CreateButton("Arena", mainPanel, font, "Arena");
+            Button options = CreateButton("Options", mainPanel, font, "Opciones");
+            Button howToPlay = CreateButton("HowToPlay", mainPanel, font, "Cómo jugar");
+            Button exit = CreateButton("Exit", mainPanel, font, "Salir");
 
             // --- Options panel ---
-            RectTransform optionsPanel = CreatePanel("PanelOpciones", canvasRect, new Vector2(960f, 640f), new Vector2(0f, -110f),
+            RectTransform optionsPanel = CreatePanel("OptionsPanel", canvasRect, new Vector2(960f, 640f), new Vector2(0f, -110f),
                 true, 18, new RectOffset(56, 56, 40, 40));
             CreateHeader(optionsPanel, font, "Opciones");
             Slider volume = CreateSliderRow(optionsPanel, font, "Volumen general", 0f, 1f, false, out Text volumeValue);
@@ -130,18 +133,18 @@ namespace MageTower.EditorTools
                 true, out Text qualityValue);
             Toggle fullscreen = CreateToggleRow(optionsPanel, font, "Pantalla completa");
             Toggle vSync = CreateToggleRow(optionsPanel, font, "Sincronización vertical");
-            Text cameraNote = CreateText("NotaCamara", optionsPanel, font, 22, TextAnchor.MiddleLeft, SoftTextColor, false);
+            Text cameraNote = CreateText("CameraNote", optionsPanel, font, 22, TextAnchor.MiddleLeft, SoftTextColor, false);
             cameraNote.fontStyle = FontStyle.Italic;
             cameraNote.text = "Las opciones de cámara (sensibilidad, invertir ejes...) se cambian durante la partida con Tab / F1 / Start.";
             cameraNote.horizontalOverflow = HorizontalWrapMode.Wrap;
             AddFlexibleSpace(optionsPanel);
-            Button optionsBack = CreateButton("Volver", optionsPanel, font, "Volver");
+            Button optionsBack = CreateButton("Back", optionsPanel, font, "Volver");
 
             // --- How to play panel ---
-            RectTransform howToPlayPanel = CreatePanel("PanelComoJugar", canvasRect, new Vector2(1200f, 760f), new Vector2(0f, -140f),
+            RectTransform howToPlayPanel = CreatePanel("HowToPlayPanel", canvasRect, new Vector2(1200f, 760f), new Vector2(0f, -140f),
                 true, 14, new RectOffset(56, 56, 36, 36));
             CreateHeader(howToPlayPanel, font, "Cómo jugar");
-            Text instructions = CreateText("Instrucciones", howToPlayPanel, font, 27, TextAnchor.UpperLeft, Color.white, false);
+            Text instructions = CreateText("Instructions", howToPlayPanel, font, 27, TextAnchor.UpperLeft, Color.white, false);
             instructions.fontStyle = FontStyle.Normal;
             instructions.horizontalOverflow = HorizontalWrapMode.Wrap;
             instructions.verticalOverflow = VerticalWrapMode.Overflow;
@@ -149,7 +152,7 @@ namespace MageTower.EditorTools
             instructions.supportRichText = true;
             instructions.text = HowToPlayText;
             instructions.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            Button howToPlayBack = CreateButton("Volver", howToPlayPanel, font, "Volver");
+            Button howToPlayBack = CreateButton("Back", howToPlayPanel, font, "Volver");
 
             optionsPanel.gameObject.SetActive(false);
             howToPlayPanel.gameObject.SetActive(false);
@@ -160,6 +163,7 @@ namespace MageTower.EditorTools
             so.FindProperty("optionsPanel").objectReferenceValue = optionsPanel.gameObject;
             so.FindProperty("howToPlayPanel").objectReferenceValue = howToPlayPanel.gameObject;
             so.FindProperty("playButton").objectReferenceValue = play;
+            so.FindProperty("arenaButton").objectReferenceValue = arena;
             so.FindProperty("optionsButton").objectReferenceValue = options;
             so.FindProperty("howToPlayButton").objectReferenceValue = howToPlay;
             so.FindProperty("exitButton").objectReferenceValue = exit;
@@ -221,14 +225,14 @@ namespace MageTower.EditorTools
 
         private static void CreateHeader(Transform parent, Font font, string label)
         {
-            Text header = CreateText("Cabecera", parent, font, 54, TextAnchor.MiddleCenter, AccentColor, true);
+            Text header = CreateText("Header", parent, font, 54, TextAnchor.MiddleCenter, AccentColor, true);
             header.text = label;
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 80f;
         }
 
         private static Button CreateButton(string name, Transform parent, Font font, string label)
         {
-            RectTransform rect = CreateRect("Boton" + name, parent);
+            RectTransform rect = CreateRect("Button" + name, parent);
             var image = rect.gameObject.AddComponent<Image>();
             image.sprite = BuiltinSprite("UI/Skin/UISprite.psd");
             image.type = Image.Type.Sliced;
@@ -249,7 +253,7 @@ namespace MageTower.EditorTools
             layoutElement.preferredHeight = 76f;
             layoutElement.minHeight = 76f;
 
-            Text text = CreateText("Texto", rect, font, 36, TextAnchor.MiddleCenter, Color.white, true);
+            Text text = CreateText("Text", rect, font, 36, TextAnchor.MiddleCenter, Color.white, true);
             text.text = label;
             Stretch(text.rectTransform);
             return button;
@@ -257,7 +261,7 @@ namespace MageTower.EditorTools
 
         private static RectTransform CreateRow(string name, Transform parent, Font font, string label)
         {
-            RectTransform row = CreateRect("Fila" + name, parent);
+            RectTransform row = CreateRect("Row" + name, parent);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 24f;
             layout.childAlignment = TextAnchor.MiddleLeft;
@@ -267,7 +271,7 @@ namespace MageTower.EditorTools
             layout.childForceExpandHeight = false;
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
 
-            Text text = CreateText("Etiqueta", row, font, 30, TextAnchor.MiddleLeft, Color.white, false);
+            Text text = CreateText("Label", row, font, 30, TextAnchor.MiddleLeft, Color.white, false);
             text.text = label;
             var element = text.gameObject.AddComponent<LayoutElement>();
             element.preferredWidth = 360f;
@@ -281,7 +285,7 @@ namespace MageTower.EditorTools
             RectTransform row = CreateRow(label, parent, font, label);
 
             GameObject sliderObject = DefaultControls.CreateSlider(DefaultResources());
-            sliderObject.name = "Deslizador";
+            sliderObject.name = "Slider";
             sliderObject.transform.SetParent(row, false);
             SetLayerRecursively(sliderObject, row.gameObject.layer);
             var slider = sliderObject.GetComponent<Slider>();
@@ -294,7 +298,7 @@ namespace MageTower.EditorTools
             element.flexibleWidth = 1f;
             element.preferredHeight = 28f;
 
-            valueLabel = CreateText("Valor", row, font, 28, TextAnchor.MiddleRight, SoftTextColor, false);
+            valueLabel = CreateText("Value", row, font, 28, TextAnchor.MiddleRight, SoftTextColor, false);
             valueLabel.text = "-";
             var valueElement = valueLabel.gameObject.AddComponent<LayoutElement>();
             valueElement.preferredWidth = 170f;
@@ -307,7 +311,7 @@ namespace MageTower.EditorTools
             RectTransform row = CreateRow(label, parent, font, label);
 
             GameObject toggleObject = DefaultControls.CreateToggle(DefaultResources());
-            toggleObject.name = "Casilla";
+            toggleObject.name = "Checkbox";
             toggleObject.transform.SetParent(row, false);
             SetLayerRecursively(toggleObject, row.gameObject.layer);
 
@@ -341,7 +345,7 @@ namespace MageTower.EditorTools
 
         private static void AddFlexibleSpace(Transform parent)
         {
-            RectTransform spacer = CreateRect("Espacio", parent);
+            RectTransform spacer = CreateRect("Spacer", parent);
             spacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
         }
 
