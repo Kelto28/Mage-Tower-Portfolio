@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
+  m_Name: SolidProjectile
+  m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
+  displayName: Misil
+  description: "Una esfera de energ\xEDa s\xF3lida que sale disparada hacia la mira y golpea al primer objeto que toca."
+  icon: {fileID: 0}
+  color: {r: 1, g: 0.62, b: 0.25, a: 1}
+  manaCost: 5
+  cooldown: 0.35
+  repeatWhileHeld: 1
+  castMode: 0
+  manaPerSecond: 20
+  maxChannelDuration: 3
+  delivery: {fileID: 11400000, guid: 0dc0297ce5a304c4fbff651d864beda9, type: 2}
+  damageType: 0
+  effects:
+  - {fileID: 11400000, guid: ae27753587da77b4d99cb2cb395024fe, type: 2}
+  - {fileID: 11400000, guid: 4658fad1f6279e2479ca127adc297dff, type: 2}
+  tags:
+  - Proyectil
