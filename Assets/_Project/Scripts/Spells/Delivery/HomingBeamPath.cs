@@ -70,7 +70,7 @@ namespace MageTower.Spells
         private bool TryFindTarget(in SpellCastContext context, float range, out Vector3 target)
         {
             target = default;
-            Transform caster = context.Caster != null ? context.Caster.transform : null;
+            Transform caster = context.CasterRoot;
             int count = Physics.OverlapSphereNonAlloc(context.Origin, range, OverlapBuffer, targetMask,
                 QueryTriggerInteraction.Ignore);
 

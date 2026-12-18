@@ -1,3 +1,4 @@
+using MageTower.Gameplay;
 using MageTower.Input;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -48,6 +49,8 @@ namespace MageTower.Player
         private CharacterController controller;
         private IPlayerInput input;
         private Vector3 horizontalVelocity;
+        // Added on demand by slows and terrain; null until then.
+        private MovementStatus movementStatus;
         private float verticalVelocity;
         private float lastGroundedTime = float.NegativeInfinity;
         private bool isJumping;
@@ -137,13 +140,21 @@ namespace MageTower.Player
 
         private void UpdateHorizontalVelocity(Vector3 direction, float inputMagnitude, float dt)
         {
-            Vector3 target = direction * (moveSpeed * inputMagnitude);
+            if (movementStatus == null) TryGetComponent(out movementStatus);
+            float speedMultiplier = movementStatus != null ? movementStatus.SpeedMultiplier : 1f;
+            Vector3 target = direction * (moveSpeed * speedMultiplier * inputMagnitude);
             bool accelerating = target.sqrMagnitude > 0.0001f;
             float rate = IsGrounded
                 ? (accelerating ? groundAcceleration : groundDeceleration)
                 : (accelerating ? airAcceleration : airDeceleration);
 
             horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, target, rate * dt);
+
+            // Slowed on the ground (difficult terrain, chains): the cap applies at once, not after decelerating.
+            if (speedMultiplier < 1f && IsGrounded)
+            {
+                horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, moveSpeed * speedMultiplier);
+            }
         }
 
         private void UpdateVerticalVelocity(float dt)

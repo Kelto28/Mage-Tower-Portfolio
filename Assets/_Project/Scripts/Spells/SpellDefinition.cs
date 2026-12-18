@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MageTower.Stats;
 using UnityEngine;
 
 namespace MageTower.Spells
@@ -60,6 +61,11 @@ namespace MageTower.Spells
         [Tooltip("How the spell travels (projectile, beam...). Without one the spell does nothing.")]
         [SerializeField] private SpellDelivery delivery;
 
+        [Header("Damage")]
+        [Tooltip("Damage type passed with every hit of this spell (fire, wind...). " +
+                 "Targets can react to it; None = untyped.")]
+        [SerializeField] private DamageType damageType = DamageType.None;
+
         [Header("Effects on impact")]
         [Tooltip("Applied in order on every impact.")]
         [SerializeField] private List<SpellEffect> effects = new List<SpellEffect>();
@@ -82,6 +88,7 @@ namespace MageTower.Spells
         /// <summary>True when the spell actually channels (channeled mode and a delivery that supports it).</summary>
         public bool IsChanneled => castMode == SpellCastMode.Channeled && delivery != null && delivery.SupportsChannel;
         public SpellDelivery Delivery => delivery;
+        public DamageType DamageType => damageType;
         public IReadOnlyList<SpellEffect> Effects => effects;
         public IReadOnlyList<string> Tags => tags;
 
@@ -93,6 +100,48 @@ namespace MageTower.Spells
                 if (string.Equals(tags[i], tag, System.StringComparison.OrdinalIgnoreCase)) return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// Runtime copy of <paramref name="template"/> (delivery, cast mode, costs, effects, tags) with
+        /// its identity replaced and <paramref name="extraEffects"/> appended. Used by spell crafting;
+        /// the copy is not an asset.
+        /// </summary>
+        public static SpellDefinition CreateVariant(SpellDefinition template, string displayName, string description,
+            Color color, DamageType damageType, IEnumerable<SpellEffect> extraEffects,
+            float extraManaCost, float extraCooldown, IEnumerable<string> extraTags)
+        {
+            SpellDefinition spell = template != null ? Instantiate(template) : CreateInstance<SpellDefinition>();
+            spell.name = displayName;
+            spell.displayName = displayName;
+            spell.description = description;
+            spell.color = color;
+            spell.damageType = damageType;
+            spell.manaCost = Mathf.Max(0f, spell.manaCost + extraManaCost);
+            spell.cooldown = Mathf.Max(0f, spell.cooldown + extraCooldown);
+            if (extraEffects != null)
+            {
+                foreach (SpellEffect effect in extraEffects)
+                {
+                    if (effect != null) spell.effects.Add(effect);
+                }
+            }
+            if (extraTags != null)
+            {
+                foreach (string tag in extraTags)
+                {
+                    if (!string.IsNullOrEmpty(tag) && !spell.HasTag(tag)) spell.tags.Add(tag);
+                }
+            }
+            return spell;
+        }
+
+        public void ApplyFootprint(in SpellCastContext cast, in SpellFootprint footprint)
+        {
+            for (int i = 0; i < effects.Count; i++)
+            {
+                if (effects[i] != null) effects[i].ApplyFootprint(cast, footprint);
+            }
         }
 
         public void ApplyEffects(in SpellHitContext hit)

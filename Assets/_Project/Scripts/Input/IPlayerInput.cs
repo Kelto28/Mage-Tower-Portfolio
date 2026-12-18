@@ -34,5 +34,14 @@ namespace MageTower.Input
 
         /// <summary>Slot steps from the d-pad (+1 next, -1 previous).</summary>
         int ConsumeSpellCycle();
+
+        /// <summary>Open or cancel spell crafting.</summary>
+        bool TryConsumeCraft(float bufferTime);
+
+        /// <summary>
+        /// Zero-based crafting component picked with the d-pad (left 0, up 1, right 2, down 3) or Y / Triangle (4).
+        /// Number keys come through <see cref="TryConsumeSpellSlot"/>.
+        /// </summary>
+        bool TryConsumeComponentPick(out int index);
     }
 }

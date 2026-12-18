@@ -68,7 +68,7 @@ namespace MageTower.Levels
         [Tooltip("When off, the mage can't cast spells in this scene.")]
         public bool castingEnabled = true;
         [Tooltip("The mage's spells in this scene, one per slot (keys 1-4). " +
-                 "Empty = keep the prefab's spells.")]
+                 "Empty = keep the prefab's spells. With crafting on, the starting crafted spells.")]
         public List<SpellDefinition> spells = new List<SpellDefinition>();
         [Tooltip("Multiplies the mana cost of every spell.")]
         [Min(0f)] public float spellManaCostMultiplier = 1f;
@@ -76,6 +76,21 @@ namespace MageTower.Levels
         [Min(0f)] public float spellCooldownMultiplier = 1f;
         [Tooltip("Multiplies the damage of every spell.")]
         [Min(0f)] public float spellDamageMultiplier = 1f;
+
+        [Header("Spell crafting")]
+        [Tooltip("Apply the crafting values. Off = the prefab's crafting setup is kept.")]
+        public bool applyCrafting;
+        [Tooltip("When on, the mage crafts its spells in this scene (Q + three components) and the " +
+                 "spell list above becomes the starting crafted spells: empty = starts with none.")]
+        public bool craftingEnabled = true;
+        [Tooltip("Components in key order (1, 2, 3...). Empty = keep the prefab's components.")]
+        public List<SpellComponent> craftingComponents = new List<SpellComponent>();
+        [Tooltip("Crafted spells kept at once.")]
+        [Range(1, 4)] public int craftedSlots = 2;
+        [Tooltip("Seconds after crafting before crafting again.")]
+        [Min(0f)] public float craftCooldown = 1f;
+        [Tooltip("Mana charged per crafted spell.")]
+        [Min(0f)] public float craftManaCost;
 
         [Header("Respawn")]
         [Tooltip("Apply the respawn values.")]
@@ -135,10 +150,36 @@ namespace MageTower.Levels
                 }
             }
 
+            if (applyCrafting) ApplyCrafting(player);
+
             if (applyRespawn && player.TryGetComponent(out PlayerRespawn respawn))
             {
                 respawn.SetRespawnDelay(respawnDelay);
                 respawn.SetKillHeight(killHeight);
+            }
+        }
+
+        private void ApplyCrafting(GameObject player)
+        {
+            bool hasComponents = craftingComponents != null && craftingComponents.Exists(c => c != null);
+            if (!player.TryGetComponent(out SpellCrafter crafter))
+            {
+                // Only add crafting where the scene actually asks for it and says with what.
+                if (!craftingEnabled || !hasComponents) return;
+                if (!player.TryGetComponent(out SpellCaster _)) player.AddComponent<SpellCaster>();
+                crafter = player.AddComponent<SpellCrafter>();
+            }
+
+            crafter.enabled = craftingEnabled;
+            if (hasComponents) crafter.SetComponents(craftingComponents);
+            crafter.SetCraftedSlots(craftedSlots);
+            crafter.SetCraftCooldown(craftCooldown);
+            crafter.SetCraftManaCost(craftManaCost);
+
+            // Crafting mode: the slots hold crafted spells only, starting from this config's list.
+            if (craftingEnabled && player.TryGetComponent(out SpellCaster caster))
+            {
+                caster.SetSpells(spells);
             }
         }
 
@@ -147,9 +188,10 @@ namespace MageTower.Levels
         public static MageConfig CaptureFrom(GameObject player)
         {
             var config = CreateInstance<MageConfig>();
-            config.name = "Estado capturado del mago";
+            config.name = "Captured mage state";
             config.applyHealth = config.applyMana = config.applyMovement = config.applyBlink = config.applyRespawn = false;
             config.applySpells = false;
+            config.applyCrafting = false;
             if (player == null) return config;
 
             if (player.TryGetComponent(out Health health))
@@ -196,6 +238,16 @@ namespace MageTower.Levels
                 config.spellManaCostMultiplier = caster.ManaCostMultiplier;
                 config.spellCooldownMultiplier = caster.CooldownMultiplier;
                 config.spellDamageMultiplier = caster.DamageMultiplier;
+            }
+
+            if (player.TryGetComponent(out SpellCrafter crafter))
+            {
+                config.applyCrafting = true;
+                config.craftingEnabled = crafter.enabled;
+                config.craftingComponents = new List<SpellComponent>(crafter.Components);
+                config.craftedSlots = crafter.CraftedSlots;
+                config.craftCooldown = crafter.CraftCooldown;
+                config.craftManaCost = crafter.CraftManaCost;
             }
 
             if (player.TryGetComponent(out PlayerRespawn respawn))
