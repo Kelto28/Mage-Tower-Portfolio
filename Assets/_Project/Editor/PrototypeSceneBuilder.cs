@@ -11,7 +11,6 @@ using MageTower.Player;
 using MageTower.Stats;
 using MageTower.UI;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 using UnityEngine;
@@ -22,7 +21,7 @@ namespace MageTower.EditorTools
 {
     // "Mage Tower" and "GameObject > Mage Tower" menus. Generates the test scene, prefabs and
     // materials once; after that they're edited by hand and never overwritten here without
-    // confirmation. Spell-related generation lives in PrototypeSceneBuilder.Spells.cs.
+    // confirmation. Spells, enemies and the arena live in the PrototypeSceneBuilder.*.cs partials.
     public static partial class PrototypeSceneBuilder
     {
         private const string RootFolder = "Assets/_Project";
@@ -31,20 +30,20 @@ namespace MageTower.EditorTools
         private const string TextureFolder = RootFolder + "/Textures";
         private const string SettingsFolder = RootFolder + "/Settings";
         private const string CameraSettingsPath = SettingsFolder + "/DefaultCameraSettings.asset";
-        private const string DefaultMageConfigPath = SettingsFolder + "/ConfigMagoPorDefecto.asset";
+        private const string DefaultMageConfigPath = SettingsFolder + "/DefaultMageConfig.asset";
         private const string PrefabFolder = RootFolder + "/Prefabs";
-        private const string ZonePrefabFolder = PrefabFolder + "/Zonas";
-        private const string PlayerPrefabPath = PrefabFolder + "/Mago.prefab";
-        private const string CameraPrefabPath = PrefabFolder + "/CamaraTerceraPersona.prefab";
-        private const string InterfacePrefabPath = PrefabFolder + "/Interfaz.prefab";
-        private const string DamageZonePath = ZonePrefabFolder + "/ZonaDanio.prefab";
-        private const string HealZonePath = ZonePrefabFolder + "/ZonaCuracion.prefab";
-        private const string ManaZonePath = ZonePrefabFolder + "/ZonaMana.prefab";
-        private const string DrainZonePath = ZonePrefabFolder + "/ZonaDrenajeMana.prefab";
+        private const string ZonePrefabFolder = PrefabFolder + "/Zones";
+        private const string PlayerPrefabPath = PrefabFolder + "/Mage.prefab";
+        private const string CameraPrefabPath = PrefabFolder + "/ThirdPersonCamera.prefab";
+        private const string InterfacePrefabPath = PrefabFolder + "/Interface.prefab";
+        private const string DamageZonePath = ZonePrefabFolder + "/DamageZone.prefab";
+        private const string HealZonePath = ZonePrefabFolder + "/HealZone.prefab";
+        private const string ManaZonePath = ZonePrefabFolder + "/ManaZone.prefab";
+        private const string DrainZonePath = ZonePrefabFolder + "/ManaDrainZone.prefab";
         private const string ScenePath = SceneFolder + "/Prototype.unity";
         private const string VolumeProfilePath = "Assets/Settings/SampleSceneProfile.asset";
-        private const string MageModelPath = RootFolder + "/Art/Mago/Mago.fbx";
-        private const string MageControllerPath = RootFolder + "/Art/Mago/Mago.controller";
+        private const string MageModelPath = RootFolder + "/Art/Mage/Mage.fbx";
+        private const string MageControllerPath = RootFolder + "/Art/Mage/Mage.controller";
 
         private class Materials
         {
@@ -183,7 +182,7 @@ namespace MageTower.EditorTools
             {
                 EditorUtility.DisplayDialog("Mage Tower",
                     $"Model not found: {MageModelPath}.\n\n" +
-                    "Generate it with Tools/Blender/build_mago.py or export it from Tools/Blender/Mago.blend.", "OK");
+                    "Generate it with Tools/Blender/build_mage.py or export it from Tools/Blender/Mage.blend.", "OK");
                 return;
             }
 
@@ -195,8 +194,8 @@ namespace MageTower.EditorTools
             }
 
             if (!EditorUtility.DisplayDialog("Mage Tower",
-                    "Everything inside the \"Visual\" object of the Mago prefab will be replaced " +
-                    "by the 3D model (Art/Mago/Mago.fbx) and its animations.\n\n" +
+                    "Everything inside the \"Visual\" object of the Mage prefab will be replaced " +
+                    "by the 3D model (Art/Mage/Mage.fbx) and its animations.\n\n" +
                     "The rest of the prefab (components and settings) is left alone.",
                     "Replace", "Cancel"))
             {
@@ -220,7 +219,7 @@ namespace MageTower.EditorTools
 
                 AddMageModel(root, visual);
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
-                Debug.Log("[Mage Tower] The Mago prefab now uses the 3D model.");
+                Debug.Log("[Mage Tower] The Mage prefab now uses the 3D model.");
             }
             finally
             {
@@ -258,7 +257,7 @@ namespace MageTower.EditorTools
         private static void AddLevelPortal(MenuCommand command)
         {
             var parent = (command.context as GameObject)?.transform;
-            var portal = new GameObject("Portal a escena");
+            var portal = new GameObject("Scene portal");
             if (parent != null) GameObjectUtility.SetParentAndAlign(portal, parent.gameObject);
             else portal.transform.position = GetSpawnPosition() + Vector3.up;
 
@@ -289,7 +288,7 @@ namespace MageTower.EditorTools
         {
             Materials mats = EnsureAssets();
             var parent = (command.context as GameObject)?.transform;
-            GameObject block = Block("Bloque", Vector3.zero, new Vector3(2f, 2f, 2f), mats.Block, parent);
+            GameObject block = Block("Block", Vector3.zero, new Vector3(2f, 2f, 2f), mats.Block, parent);
             if (parent == null) block.transform.position = GetSpawnPosition() + Vector3.up;
             Undo.RegisterCreatedObjectUndo(block, "Add Block");
             Selection.activeGameObject = block;
@@ -316,7 +315,7 @@ namespace MageTower.EditorTools
             CreateLighting();
             CreateLevel(mats);
 
-            var respawnPoint = new GameObject("Punto de reaparición").transform;
+            var respawnPoint = new GameObject("Respawn point").transform;
             GameObject player = InstantiatePrefab(PlayerPrefabPath, null);
             player.transform.position = respawnPoint.position;
             SetReference(player.GetComponent<PlayerRespawn>(), "respawnPoint", respawnPoint);
@@ -364,18 +363,20 @@ namespace MageTower.EditorTools
         {
             // Spells first: the mage prefab references them.
             EnsureSpellAssets(mats, overwrite);
+            EnsureCraftingAssets(mats, overwrite);
             SavePrefab(PlayerPrefabPath, overwrite, () => CreatePlayerObject(mats));
             SavePrefab(CameraPrefabPath, overwrite, () => CreateCameraObject(GetOrCreateCameraSettings()));
             SavePrefab(InterfacePrefabPath, overwrite, CreateInterfaceObject);
             SavePrefab(DamageZonePath, overwrite, () =>
-                CreateZoneObject("Zona de daño", ResourceZone.ZoneEffect.Damage, 12f, 0.5f, mats.ZoneDamage));
+                CreateZoneObject("Damage zone", ResourceZone.ZoneEffect.Damage, 12f, 0.5f, mats.ZoneDamage));
             SavePrefab(HealZonePath, overwrite, () =>
-                CreateZoneObject("Zona de curación", ResourceZone.ZoneEffect.Heal, 10f, 0.25f, mats.ZoneHeal));
+                CreateZoneObject("Heal zone", ResourceZone.ZoneEffect.Heal, 10f, 0.25f, mats.ZoneHeal));
             SavePrefab(ManaZonePath, overwrite, () =>
-                CreateZoneObject("Zona de maná", ResourceZone.ZoneEffect.RestoreMana, 15f, 0.25f, mats.ZoneMana));
+                CreateZoneObject("Mana zone", ResourceZone.ZoneEffect.RestoreMana, 15f, 0.25f, mats.ZoneMana));
             SavePrefab(DrainZonePath, overwrite, () =>
-                CreateZoneObject("Zona de drenaje de maná", ResourceZone.ZoneEffect.DrainMana, 15f, 0.25f, mats.ZoneDrain));
+                CreateZoneObject("Mana drain zone", ResourceZone.ZoneEffect.DrainMana, 15f, 0.25f, mats.ZoneDrain));
             SavePrefab(DummyPrefabPath, overwrite, CreateTrainingDummyObject);
+            EnsureEnemyAssets(overwrite);
         }
 
         private static void SavePrefab(string path, bool overwrite, System.Func<GameObject> build)
@@ -569,7 +570,7 @@ namespace MageTower.EditorTools
 
         private static GameObject CreateSun()
         {
-            var sun = new GameObject("Sol");
+            var sun = new GameObject("Sun");
             var light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
             light.color = new Color(1f, 0.95f, 0.86f);
@@ -595,7 +596,7 @@ namespace MageTower.EditorTools
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
             if (profile != null)
             {
-                var volumeObject = new GameObject("Post-procesado global");
+                var volumeObject = new GameObject("Global post-processing");
                 var volume = volumeObject.AddComponent<Volume>();
                 volume.isGlobal = true;
                 volume.sharedProfile = profile;
@@ -606,72 +607,72 @@ namespace MageTower.EditorTools
 
         private static void CreateLevel(Materials mats)
         {
-            var level = new GameObject("Nivel").transform;
+            var level = new GameObject("Level").transform;
 
             // Floor with a 1 m grid.
-            Block("Suelo", new Vector3(0f, -0.5f, 0f), new Vector3(80f, 1f, 80f), mats.Ground, level);
+            Block("Ground", new Vector3(0f, -0.5f, 0f), new Vector3(80f, 1f, 80f), mats.Ground, level);
 
             // 1) Measuring lane: a mark every meter, the 6 m one (blink range) highlighted.
-            var lane = new GameObject("Pista de medición (blink = 6 m)").transform;
+            var lane = new GameObject("Measuring track (blink = 6 m)").transform;
             lane.SetParent(level, false);
             for (int i = 1; i <= 12; i++)
             {
                 Material mat = i % 6 == 0 ? mats.MarkerHighlight : mats.Marker;
                 float width = i % 6 == 0 ? 2.2f : 1.4f;
-                var stripe = Block($"Marca {i} m", new Vector3(4f, 0.005f, i), new Vector3(width, 0.01f, 0.08f), mat, lane);
+                var stripe = Block($"Mark {i} m", new Vector3(4f, 0.005f, i), new Vector3(width, 0.01f, 0.08f), mat, lane);
                 RemoveCollider(stripe);
             }
 
             // 2) Wall in front of the start point: check the blink stops short of walls.
-            Block("Muro de prueba", new Vector3(0f, 2f, 14f), new Vector3(10f, 4f, 1f), mats.BlockAlt, level);
+            Block("Test wall", new Vector3(0f, 2f, 14f), new Vector3(10f, 4f, 1f), mats.BlockAlt, level);
 
             // 3) Low edges: ledge assist should put you on top.
-            var ledges = new GameObject("Bordes (asistencia de cornisa)").transform;
+            var ledges = new GameObject("Ledges (ledge assist)").transform;
             ledges.SetParent(level, false);
-            Block("Borde 0.5 m", new Vector3(-10f, 0.25f, 6f), new Vector3(4f, 0.5f, 4f), mats.Block, ledges);
-            Block("Borde 1.0 m", new Vector3(-10f, 0.5f, 12f), new Vector3(4f, 1f, 4f), mats.Block, ledges);
-            Block("Borde 1.5 m (saltar)", new Vector3(-10f, 0.75f, 18f), new Vector3(4f, 1.5f, 4f), mats.BlockAlt, ledges);
+            Block("Ledge 0.5 m", new Vector3(-10f, 0.25f, 6f), new Vector3(4f, 0.5f, 4f), mats.Block, ledges);
+            Block("Ledge 1.0 m", new Vector3(-10f, 0.5f, 12f), new Vector3(4f, 1f, 4f), mats.Block, ledges);
+            Block("Ledge 1.5 m (jump)", new Vector3(-10f, 0.75f, 18f), new Vector3(4f, 1.5f, 4f), mats.BlockAlt, ledges);
 
             // 4) Jump staircase.
-            var stairs = new GameObject("Escalera de saltos").transform;
+            var stairs = new GameObject("Jump stairs").transform;
             stairs.SetParent(level, false);
             for (int i = 0; i < 5; i++)
             {
                 float h = 1.1f * (i + 1);
-                Block($"Escalón {i + 1}", new Vector3(-20f, h * 0.5f, i * 3.5f), new Vector3(3f, h, 3f),
+                Block($"Step {i + 1}", new Vector3(-20f, h * 0.5f, i * 3.5f), new Vector3(3f, h, 3f),
                     i % 2 == 0 ? mats.Block : mats.BlockAlt, stairs);
             }
 
             // 5) Elevated course: gaps that need jump + blink.
-            var gaps = new GameObject("Recorrido de huecos").transform;
+            var gaps = new GameObject("Gap course").transform;
             gaps.SetParent(level, false);
-            Ramp("Rampa", new Vector3(15f, 0f, -15f), new Vector3(15f, 4f, -2.5f), 4f, 0.5f, mats.Block, gaps);
-            Block("Plataforma A", new Vector3(15f, 2f, 0f), new Vector3(5f, 4f, 5f), mats.BlockAlt, gaps);
-            Block("Plataforma B (hueco 4 m)", new Vector3(15f, 2f, 9f), new Vector3(5f, 4f, 5f), mats.Block, gaps);
-            Block("Plataforma C (hueco 5 m)", new Vector3(15f, 2f, 19f), new Vector3(5f, 4f, 5f), mats.BlockAlt, gaps);
-            Block("Plataforma D (más alta)", new Vector3(15f, 3f, 29f), new Vector3(5f, 6f, 5f), mats.Accent, gaps);
+            Ramp("Ramp", new Vector3(15f, 0f, -15f), new Vector3(15f, 4f, -2.5f), 4f, 0.5f, mats.Block, gaps);
+            Block("Platform A", new Vector3(15f, 2f, 0f), new Vector3(5f, 4f, 5f), mats.BlockAlt, gaps);
+            Block("Platform B (4 m gap)", new Vector3(15f, 2f, 9f), new Vector3(5f, 4f, 5f), mats.Block, gaps);
+            Block("Platform C (5 m gap)", new Vector3(15f, 2f, 19f), new Vector3(5f, 4f, 5f), mats.BlockAlt, gaps);
+            Block("Platform D (highest)", new Vector3(15f, 3f, 29f), new Vector3(5f, 6f, 5f), mats.Accent, gaps);
 
             // 6) Column forest behind the start: tests camera collision.
-            var columns = new GameObject("Columnas (colisión de cámara)").transform;
+            var columns = new GameObject("Columns (camera collision)").transform;
             columns.SetParent(level, false);
             for (int x = -2; x <= 2; x++)
             {
                 for (int z = 0; z < 3; z++)
                 {
-                    Block($"Columna {x + 2}-{z}", new Vector3(x * 3f, 3f, -10f - z * 3f), new Vector3(0.8f, 6f, 0.8f),
+                    Block($"Column {x + 2}-{z}", new Vector3(x * 3f, 3f, -10f - z * 3f), new Vector3(0.8f, 6f, 0.8f),
                         mats.Block, columns);
                 }
             }
 
             // 7) Low tunnel: ceiling close to the head.
-            var tunnel = new GameObject("Túnel").transform;
+            var tunnel = new GameObject("Tunnel").transform;
             tunnel.SetParent(level, false);
-            Block("Pared izq.", new Vector3(-26f, 1.5f, -12f), new Vector3(0.5f, 3f, 12f), mats.BlockAlt, tunnel);
-            Block("Pared der.", new Vector3(-22f, 1.5f, -12f), new Vector3(0.5f, 3f, 12f), mats.BlockAlt, tunnel);
-            Block("Techo", new Vector3(-24f, 3.25f, -12f), new Vector3(4.5f, 0.5f, 12f), mats.Block, tunnel);
+            Block("Left wall", new Vector3(-26f, 1.5f, -12f), new Vector3(0.5f, 3f, 12f), mats.BlockAlt, tunnel);
+            Block("Right wall", new Vector3(-22f, 1.5f, -12f), new Vector3(0.5f, 3f, 12f), mats.BlockAlt, tunnel);
+            Block("Ceiling", new Vector3(-24f, 3.25f, -12f), new Vector3(4.5f, 0.5f, 12f), mats.Block, tunnel);
 
             // 8) Zones to test health and mana.
-            var zones = new GameObject("Zonas de vida y maná").transform;
+            var zones = new GameObject("Health and mana zones").transform;
             zones.SetParent(level, false);
             InstantiatePrefab(DamageZonePath, zones).transform.localPosition = new Vector3(-6f, 0f, -4f);
             InstantiatePrefab(HealZonePath, zones).transform.localPosition = new Vector3(-9f, 0f, -4f);
@@ -688,7 +689,7 @@ namespace MageTower.EditorTools
             const float size = 2.5f;
             var root = new GameObject(name).transform;
 
-            var pad = Block("Placa", new Vector3(0f, 0.02f, 0f), new Vector3(size, 0.04f, size), material, root);
+            var pad = Block("Plate", new Vector3(0f, 0.02f, 0f), new Vector3(size, 0.04f, size), material, root);
             RemoveCollider(pad);
 
             var trigger = new GameObject("Trigger");
@@ -748,7 +749,7 @@ namespace MageTower.EditorTools
 
         private static GameObject CreatePlayerObject(Materials mats)
         {
-            var player = new GameObject("Mago");
+            var player = new GameObject("Mage");
             player.tag = "Player";
 
             var controller = player.AddComponent<CharacterController>();
@@ -777,7 +778,7 @@ namespace MageTower.EditorTools
             SetFloat(mana, "regenPerSecond", 12f);
             SetFloat(mana, "regenDelay", 0.8f);
 
-            // Model: the FBX in Art/Mago if present; otherwise a placeholder made of primitives.
+            // Model: the FBX in Art/Mage if present; otherwise a placeholder made of primitives.
             var visual = new GameObject("Visual").transform;
             visual.SetParent(player.transform, false);
             if (AssetDatabase.LoadAssetAtPath<GameObject>(MageModelPath) != null)
@@ -790,7 +791,7 @@ namespace MageTower.EditorTools
             }
 
             // Blink trail (outside "Visual" so it isn't hidden with the model).
-            var trailObject = new GameObject("Estela de blink");
+            var trailObject = new GameObject("Blink trail");
             trailObject.transform.SetParent(player.transform, false);
             trailObject.transform.localPosition = new Vector3(0f, 1f, 0f);
             var trail = trailObject.AddComponent<TrailRenderer>();
@@ -804,7 +805,7 @@ namespace MageTower.EditorTools
             trail.emitting = false;
 
             // Particle burst at origin and destination.
-            var burstObject = new GameObject("Destello de blink");
+            var burstObject = new GameObject("Blink flash");
             burstObject.transform.SetParent(player.transform, false);
             burstObject.transform.localPosition = new Vector3(0f, 1f, 0f);
             var particles = burstObject.AddComponent<ParticleSystem>();
@@ -816,11 +817,14 @@ namespace MageTower.EditorTools
             SetReference(feedback, "burstParticles", particles);
             SetReference(feedback, "afterimageMaterial", mats.Afterimage);
 
+            AddSpellShield(player, mats);
+
             // With no respawn point assigned, the mage's starting position in the scene is used.
             var respawn = player.AddComponent<PlayerRespawn>();
             SetReference(respawn, "visualRoot", visual.gameObject);
 
             AddSpellCaster(player);
+            AddSpellCrafter(player);
 
             return player;
         }
@@ -828,19 +832,19 @@ namespace MageTower.EditorTools
         // Primitive mage for when the FBX is missing. No colliders.
         private static void BuildPrimitiveMage(Transform visual, Materials mats)
         {
-            Part("Túnica", PrimitiveType.Capsule, visual, new Vector3(0f, 0.85f, 0f), new Vector3(0.66f, 0.62f, 0.66f), mats.Robe);
-            Part("Falda", PrimitiveType.Cylinder, visual, new Vector3(0f, 0.32f, 0f), new Vector3(0.8f, 0.32f, 0.8f), mats.RobeDark);
-            Part("Cabeza", PrimitiveType.Sphere, visual, new Vector3(0f, 1.55f, 0f), new Vector3(0.42f, 0.42f, 0.42f), mats.Skin);
-            Part("Ojo izq.", PrimitiveType.Sphere, visual, new Vector3(-0.08f, 1.58f, 0.18f), Vector3.one * 0.06f, mats.Eyes);
-            Part("Ojo der.", PrimitiveType.Sphere, visual, new Vector3(0.08f, 1.58f, 0.18f), Vector3.one * 0.06f, mats.Eyes);
+            Part("Robe", PrimitiveType.Capsule, visual, new Vector3(0f, 0.85f, 0f), new Vector3(0.66f, 0.62f, 0.66f), mats.Robe);
+            Part("Skirt", PrimitiveType.Cylinder, visual, new Vector3(0f, 0.32f, 0f), new Vector3(0.8f, 0.32f, 0.8f), mats.RobeDark);
+            Part("Head", PrimitiveType.Sphere, visual, new Vector3(0f, 1.55f, 0f), new Vector3(0.42f, 0.42f, 0.42f), mats.Skin);
+            Part("Left eye", PrimitiveType.Sphere, visual, new Vector3(-0.08f, 1.58f, 0.18f), Vector3.one * 0.06f, mats.Eyes);
+            Part("Right eye", PrimitiveType.Sphere, visual, new Vector3(0.08f, 1.58f, 0.18f), Vector3.one * 0.06f, mats.Eyes);
             Part("Ala del sombrero", PrimitiveType.Cylinder, visual, new Vector3(0f, 1.74f, 0f), new Vector3(0.8f, 0.025f, 0.8f), mats.Hat);
             Part("Sombrero 1", PrimitiveType.Cylinder, visual, new Vector3(0f, 1.9f, 0f), new Vector3(0.42f, 0.15f, 0.42f), mats.Hat);
             Part("Sombrero 2", PrimitiveType.Cylinder, visual, new Vector3(0f, 2.12f, -0.03f), new Vector3(0.28f, 0.1f, 0.28f), mats.Hat,
                 Quaternion.Euler(-10f, 0f, 0f));
             Part("Sombrero 3", PrimitiveType.Cylinder, visual, new Vector3(0f, 2.28f, -0.08f), new Vector3(0.14f, 0.08f, 0.14f), mats.Hat,
                 Quaternion.Euler(-22f, 0f, 0f));
-            Part("Bastón", PrimitiveType.Cylinder, visual, new Vector3(0.42f, 0.95f, 0.12f), new Vector3(0.06f, 0.95f, 0.06f), mats.Staff);
-            Part("Orbe", PrimitiveType.Sphere, visual, new Vector3(0.42f, 1.95f, 0.12f), Vector3.one * 0.2f, mats.Orb);
+            Part("Staff", PrimitiveType.Cylinder, visual, new Vector3(0.42f, 0.95f, 0.12f), new Vector3(0.06f, 0.95f, 0.06f), mats.Staff);
+            Part("Orb", PrimitiveType.Sphere, visual, new Vector3(0.42f, 1.95f, 0.12f), Vector3.one * 0.2f, mats.Orb);
         }
 
         // MageAnimationDriver goes on the player root, not on the model.
@@ -848,7 +852,7 @@ namespace MageTower.EditorTools
         {
             var modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(MageModelPath);
             var model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset, visual);
-            model.name = "Modelo";
+            model.name = "Model";
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
 
@@ -862,62 +866,7 @@ namespace MageTower.EditorTools
             if (driver == null) driver = player.AddComponent<MageAnimationDriver>();
             SetReference(driver, "animator", animator);
             SetReference(driver, "motor", player.GetComponent<MageMotor>());
-        }
-
-        // Locomotion (Idle/Run blend by Speed) and Air (Jump). Only if missing.
-        private static RuntimeAnimatorController GetOrCreateMageAnimatorController()
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(MageControllerPath);
-            if (existing != null) return existing;
-
-            AnimationClip idle = FindModelClip("Idle");
-            AnimationClip run = FindModelClip("Run");
-            AnimationClip jump = FindModelClip("Jump");
-
-            var controller = AnimatorController.CreateAnimatorControllerAtPath(MageControllerPath);
-            controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
-            controller.AddParameter(new AnimatorControllerParameter
-            {
-                name = "Grounded",
-                type = AnimatorControllerParameterType.Bool,
-                defaultBool = true
-            });
-
-            AnimatorStateMachine machine = controller.layers[0].stateMachine;
-
-            AnimatorState locomotion = controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
-            tree.blendType = BlendTreeType.Simple1D;
-            tree.blendParameter = "Speed";
-            tree.useAutomaticThresholds = false;
-            if (idle != null) tree.AddChild(idle, 0f);
-            if (run != null) tree.AddChild(run, 1f);
-            EditorUtility.SetDirty(tree);
-
-            AnimatorState air = machine.AddState("Air");
-            air.motion = jump;
-
-            machine.defaultState = locomotion;
-
-            AnimatorStateTransition toAir = locomotion.AddTransition(air);
-            toAir.hasExitTime = false;
-            toAir.duration = 0.1f;
-            toAir.AddCondition(AnimatorConditionMode.IfNot, 0f, "Grounded");
-
-            AnimatorStateTransition toGround = air.AddTransition(locomotion);
-            toGround.hasExitTime = false;
-            toGround.duration = 0.08f;
-            toGround.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
-
-            EditorUtility.SetDirty(controller);
-            AssetDatabase.SaveAssets();
-
-            if (idle == null || run == null || jump == null)
-            {
-                Debug.LogWarning("[Mage Tower] Missing animations (Idle, Run or Jump) in " + MageModelPath +
-                                 ". Check the Animator Controller " + MageControllerPath + ".");
-            }
-
-            return controller;
+            ConfigureMageVisual(player, visual, animator);
         }
 
         // Accepts "Idle" and "Armature|Idle".
@@ -1005,6 +954,8 @@ namespace MageTower.EditorTools
             if (config == null)
             {
                 config = ScriptableObject.CreateInstance<MageConfig>();
+                // New projects start in crafting mode; the components come from the prefab's crafter.
+                EnableCrafting(config);
                 AssetDatabase.CreateAsset(config, DefaultMageConfigPath);
                 AssetDatabase.SaveAssets();
             }
@@ -1014,7 +965,7 @@ namespace MageTower.EditorTools
         // Also gets the mage prefab, in case the scene has none.
         private static GameObject CreateLevelSetupObject(Transform respawnPoint)
         {
-            var manager = new GameObject("Gestor de escena");
+            var manager = new GameObject("Scene manager");
             var setup = manager.AddComponent<LevelSetup>();
             SetReference(setup, "defaultConfig", GetOrCreateDefaultMageConfig());
             SetReference(setup, "playerPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath));
@@ -1056,13 +1007,13 @@ namespace MageTower.EditorTools
         // main camera on its own.
         private static GameObject CreateInterfaceObject()
         {
-            var root = new GameObject("Interfaz");
+            var root = new GameObject("Interface");
 
-            var debugObject = new GameObject("HUD de depuración");
+            var debugObject = new GameObject("Debug HUD");
             debugObject.transform.SetParent(root.transform, false);
             debugObject.AddComponent<PrototypeHud>();
 
-            var optionsObject = new GameObject("Opciones de cámara");
+            var optionsObject = new GameObject("Camera options");
             optionsObject.transform.SetParent(root.transform, false);
             optionsObject.AddComponent<CameraOptionsMenu>();
 
@@ -1085,25 +1036,25 @@ namespace MageTower.EditorTools
             scaler.matchWidthOrHeight = 0.5f;
 
             // Status panel, top left.
-            RectTransform panel = CreateRect("Estado", canvasObject.transform);
+            RectTransform panel = CreateRect("Status", canvasObject.transform);
             panel.anchorMin = panel.anchorMax = new Vector2(0f, 1f);
             panel.pivot = new Vector2(0f, 1f);
             panel.anchoredPosition = new Vector2(36f, -32f);
             panel.sizeDelta = new Vector2(440f, 130f);
 
-            ResourceBar healthBar = CreateBar("Barra de vida", panel, new Vector2(0f, 0f), new Vector2(440f, 34f),
+            ResourceBar healthBar = CreateBar("Health bar", panel, new Vector2(0f, 0f), new Vector2(440f, 34f),
                 new Color(0.86f, 0.2f, 0.22f), new Color(1f, 0.85f, 0.75f, 0.85f), "Vida  ", 0.25f, 18, font);
-            ResourceBar manaBar = CreateBar("Barra de maná", panel, new Vector2(0f, -44f), new Vector2(360f, 24f),
+            ResourceBar manaBar = CreateBar("Mana bar", panel, new Vector2(0f, -44f), new Vector2(360f, 24f),
                 new Color(0.25f, 0.5f, 1f), new Color(0.75f, 0.85f, 1f, 0.85f), "Maná  ", 0f, 15, font);
 
             // Blink charges.
-            RectTransform chargesRow = CreateRect("Cargas de blink", panel);
+            RectTransform chargesRow = CreateRect("Blink charges", panel);
             chargesRow.anchorMin = chargesRow.anchorMax = new Vector2(0f, 1f);
             chargesRow.pivot = new Vector2(0f, 1f);
             chargesRow.anchoredPosition = new Vector2(0f, -80f);
             chargesRow.sizeDelta = new Vector2(200f, 26f);
 
-            Text chargesLabel = CreateText("Etiqueta", chargesRow, font, 14, TextAnchor.MiddleLeft);
+            Text chargesLabel = CreateText("Label", chargesRow, font, 14, TextAnchor.MiddleLeft);
             chargesLabel.text = "Blink";
             var labelRect = chargesLabel.rectTransform;
             labelRect.anchorMin = new Vector2(0f, 0f);
@@ -1116,7 +1067,7 @@ namespace MageTower.EditorTools
             var chargeGraphics = new Object[maxChargeSlots];
             for (int i = 0; i < maxChargeSlots; i++)
             {
-                RectTransform slot = CreateRect($"Carga {i + 1}", chargesRow);
+                RectTransform slot = CreateRect($"Charge {i + 1}", chargesRow);
                 slot.anchorMin = slot.anchorMax = new Vector2(0f, 0.5f);
                 slot.pivot = new Vector2(0f, 0.5f);
                 slot.anchoredPosition = new Vector2(50f + i * 32f, 0f);
@@ -1125,13 +1076,13 @@ namespace MageTower.EditorTools
                 slotImage.color = new Color(0f, 0f, 0f, 0.55f);
                 slotImage.raycastTarget = false;
 
-                RectTransform fillRect = CreateRect("Relleno", slot);
+                RectTransform fillRect = CreateRect("Fill", slot);
                 fillRect.anchorMin = Vector2.zero;
                 fillRect.anchorMax = Vector2.one;
                 fillRect.offsetMin = new Vector2(3f, 3f);
                 fillRect.offsetMax = new Vector2(-3f, -3f);
                 // The actual fill goes inside so it can scale with anchors and keep the margin.
-                RectTransform fillInner = CreateRect("Nivel", fillRect);
+                RectTransform fillInner = CreateRect("Level", fillRect);
                 var fillImage = fillInner.gameObject.AddComponent<Image>();
                 fillImage.color = new Color(0.55f, 0.8f, 1f);
                 fillImage.raycastTarget = false;
@@ -1140,8 +1091,10 @@ namespace MageTower.EditorTools
                 chargeGraphics[i] = fillImage;
             }
 
+            CreateShieldHud(panel, font);
+
             // Full-screen death notice.
-            RectTransform overlay = CreateRect("Aviso de muerte", canvasObject.transform);
+            RectTransform overlay = CreateRect("Death notice", canvasObject.transform);
             overlay.anchorMin = Vector2.zero;
             overlay.anchorMax = Vector2.one;
             overlay.offsetMin = overlay.offsetMax = Vector2.zero;
@@ -1152,7 +1105,7 @@ namespace MageTower.EditorTools
             overlayGroup.alpha = 0f;
             overlayGroup.blocksRaycasts = false;
             overlayGroup.interactable = false;
-            Text deathText = CreateText("Texto", overlay, font, 42, TextAnchor.MiddleCenter);
+            Text deathText = CreateText("Text", overlay, font, 42, TextAnchor.MiddleCenter);
             deathText.text = "Has caído...";
             Stretch(deathText.rectTransform, 0f);
 
@@ -1164,6 +1117,7 @@ namespace MageTower.EditorTools
             SetReference(hud, "deathOverlay", overlayGroup);
 
             CreateSpellHud(canvasObject.transform, font);
+            CreateCraftingHud(canvasObject.transform, font);
             return canvasObject;
         }
 
@@ -1182,20 +1136,20 @@ namespace MageTower.EditorTools
             outline.effectColor = new Color(0f, 0f, 0f, 0.6f);
             outline.effectDistance = new Vector2(2f, -2f);
 
-            RectTransform inner = CreateRect("Interior", root);
+            RectTransform inner = CreateRect("Inner", root);
             Stretch(inner, 3f);
 
-            RectTransform delayed = CreateRect("Pérdida", inner);
+            RectTransform delayed = CreateRect("Loss", inner);
             var delayedImage = delayed.gameObject.AddComponent<Image>();
             delayedImage.color = delayedColor;
             delayedImage.raycastTarget = false;
 
-            RectTransform fill = CreateRect("Relleno", inner);
+            RectTransform fill = CreateRect("Fill", inner);
             var fillImage = fill.gameObject.AddComponent<Image>();
             fillImage.color = fillColor;
             fillImage.raycastTarget = false;
 
-            Text label = CreateText("Valor", root, font, fontSize, TextAnchor.MiddleLeft);
+            Text label = CreateText("Value", root, font, fontSize, TextAnchor.MiddleLeft);
             Stretch(label.rectTransform, 0f);
             label.rectTransform.offsetMin = new Vector2(12f, 0f);
 

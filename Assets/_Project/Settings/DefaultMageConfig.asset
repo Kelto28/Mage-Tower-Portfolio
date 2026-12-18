@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2103f72b65197f42bb0f37e35fc14bb, type: 3}
+  m_Name: DefaultMageConfig
+  m_EditorClassIdentifier: MageTower.Runtime::MageTower.Levels.MageConfig
+  applyHealth: 1
+  maxHealth: 100
+  currentHealth: -1
+  healthRegenPerSecond: 2
+  healthRegenDelay: 4
+  invulnerabilityTime: 0.5
+  applyMana: 1
+  maxMana: 100
+  currentMana: -1
+  manaRegenPerSecond: 12
+  manaRegenDelay: 0.8
+  applyMovement: 1
+  moveSpeed: 6
+  jumpHeight: 1.6
+  applyBlink: 1
+  blinkEnabled: 1
+  blinkDistance: 6
+  blinkCharges: 2
+  blinkRechargeTime: 1.2
+  blinkManaCost: 10
+  applySpells: 1
+  castingEnabled: 1
+  spells: []
+  spellManaCostMultiplier: 1
+  spellCooldownMultiplier: 1
+  spellDamageMultiplier: 1
+  applyCrafting: 1
+  craftingEnabled: 1
+  craftingComponents:
+  - {fileID: 11400000, guid: 9fad506c68d00d342826f568c438d6df, type: 2}
+  - {fileID: 11400000, guid: c0f8c7a1dd81dea458cc6e25e1a52225, type: 2}
+  - {fileID: 11400000, guid: 9c2fec3ed0a941a4da7058d7101c924e, type: 2}
+  - {fileID: 11400000, guid: 552623984cd202c4f830875f55ca48c0, type: 2}
+  - {fileID: 11400000, guid: d02c0742d2e3b334b90c67c553fbf344, type: 2}
+  craftedSlots: 2
+  craftCooldown: 1
+  craftManaCost: 0
+  applyRespawn: 1
+  respawnDelay: 1.5
+  killHeight: -25

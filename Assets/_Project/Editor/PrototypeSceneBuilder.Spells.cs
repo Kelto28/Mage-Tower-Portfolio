@@ -15,25 +15,25 @@ namespace MageTower.EditorTools
     // rest of the generator it only creates what's missing; existing assets are left for hand editing.
     public static partial class PrototypeSceneBuilder
     {
-        private const string SpellFolder = RootFolder + "/Hechizos";
-        private const string SpellPrefabFolder = PrefabFolder + "/Hechizos";
-        private const string DefaultSpellPath = SpellFolder + "/ProyectilSolido.asset";
-        private const string DefaultDeliveryPath = SpellFolder + "/ProyectilSolido_Lanzamiento.asset";
-        private const string DefaultDamageEffectPath = SpellFolder + "/Efecto_Danio20.asset";
-        private const string DefaultKnockbackEffectPath = SpellFolder + "/Efecto_Empuje.asset";
-        private const string ProjectilePrefabPath = SpellPrefabFolder + "/ProyectilSolido.prefab";
-        private const string ImpactPrefabPath = SpellPrefabFolder + "/ImpactoProyectil.prefab";
-        private const string DummyPrefabPath = PrefabFolder + "/Diana.prefab";
+        private const string SpellFolder = RootFolder + "/Spells";
+        private const string SpellPrefabFolder = PrefabFolder + "/Spells";
+        private const string DefaultSpellPath = SpellFolder + "/SolidProjectile.asset";
+        private const string DefaultDeliveryPath = SpellFolder + "/SolidProjectile_Delivery.asset";
+        private const string DefaultDamageEffectPath = SpellFolder + "/Effect_Damage20.asset";
+        private const string DefaultKnockbackEffectPath = SpellFolder + "/Effect_Knockback.asset";
+        private const string ProjectilePrefabPath = SpellPrefabFolder + "/SolidProjectile.prefab";
+        private const string ImpactPrefabPath = SpellPrefabFolder + "/ProjectileImpact.prefab";
+        private const string DummyPrefabPath = PrefabFolder + "/TrainingDummy.prefab";
 
         // Beam (key 2) and channeled beam (key 3).
-        private const string BeamSpellPath = SpellFolder + "/Rayo.asset";
-        private const string BeamDeliveryPath = SpellFolder + "/Rayo_Lanzamiento.asset";
-        private const string ChannelSpellPath = SpellFolder + "/RayoCanalizado.asset";
-        private const string ChannelDeliveryPath = SpellFolder + "/RayoCanalizado_Lanzamiento.asset";
-        private const string TickDamageEffectPath = SpellFolder + "/Efecto_Danio4.asset";
-        private const string SoftKnockbackEffectPath = SpellFolder + "/Efecto_EmpujeSuave.asset";
-        private const string BeamPrefabPath = SpellPrefabFolder + "/Rayo.prefab";
-        private const string HomingShapePath = SpellFolder + "/FormaRayo_Teledirigido.asset";
+        private const string BeamSpellPath = SpellFolder + "/Beam.asset";
+        private const string BeamDeliveryPath = SpellFolder + "/Beam_Delivery.asset";
+        private const string ChannelSpellPath = SpellFolder + "/ChanneledBeam.asset";
+        private const string ChannelDeliveryPath = SpellFolder + "/ChanneledBeam_Delivery.asset";
+        private const string TickDamageEffectPath = SpellFolder + "/Effect_Damage4.asset";
+        private const string SoftKnockbackEffectPath = SpellFolder + "/Effect_SoftKnockback.asset";
+        private const string BeamPrefabPath = SpellPrefabFolder + "/Beam.prefab";
+        private const string HomingShapePath = SpellFolder + "/BeamShape_Homing.asset";
 
         private static readonly Color SpellColor = new Color(1f, 0.62f, 0.25f);
         private static readonly Color BeamColor = new Color(0.45f, 0.8f, 1f);
@@ -49,11 +49,11 @@ namespace MageTower.EditorTools
         {
             if (!EditorUtility.DisplayDialog("Mage Tower",
                     "Creates any missing assets for the default spells (Misil, Rayo and Rayo canalizado, " +
-                    "in Assets/_Project/Hechizos and Prefabs/Hechizos) and the training dummy (Prefabs/Diana).\n\n" +
+                    "in Assets/_Project/Spells and Prefabs/Spells) and the training dummy (Prefabs/TrainingDummy).\n\n" +
                     "Also, if they don't have them yet:\n" +
-                    "• The Mago prefab gets a SpellCaster; if it already has one, the default spells it's " +
+                    "• The Mage prefab gets a SpellCaster; if it already has one, the default spells it's " +
                     "missing are appended to its list.\n" +
-                    "• The Interfaz prefab gets the crosshair and the spell indicator.\n\n" +
+                    "• The Interface prefab gets the crosshair and the spell indicator.\n\n" +
                     "Nothing that already exists is deleted or changed.",
                     "Add", "Cancel"))
             {
@@ -76,7 +76,7 @@ namespace MageTower.EditorTools
                     {
                         AddSpellCaster(root);
                         PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
-                        changes.Add("spell caster on the Mago prefab");
+                        changes.Add("spell caster on the Mage prefab");
                     }
                     else
                     {
@@ -84,7 +84,7 @@ namespace MageTower.EditorTools
                         if (added > 0)
                         {
                             PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
-                            changes.Add($"{added} new spell(s) on the Mago prefab's caster");
+                            changes.Add($"{added} new spell(s) on the Mage prefab's caster");
                         }
                     }
                 }
@@ -104,7 +104,7 @@ namespace MageTower.EditorTools
                     {
                         CreateSpellHud(hud.transform, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
                         PrefabUtility.SaveAsPrefabAsset(root, InterfacePrefabPath);
-                        changes.Add("crosshair and spell indicator on the Interfaz prefab");
+                        changes.Add("crosshair and spell indicator on the Interface prefab");
                     }
                 }
                 finally
@@ -188,6 +188,8 @@ namespace MageTower.EditorTools
             });
 
             EnsureBeamAssets(mats, overwrite, damage, knockback, impactMaterial);
+            // The shield's practice turret reuses the impact prefab made above.
+            EnsureShieldAssets(mats);
             AssetDatabase.SaveAssets();
         }
 
@@ -300,12 +302,12 @@ namespace MageTower.EditorTools
 
         private static GameObject CreateProjectileObject(Material material, Material trailMaterial)
         {
-            var root = new GameObject("Proyectil sólido");
+            var root = new GameObject("Solid projectile");
             root.AddComponent<SpellProjectile>();
 
             // Visual only: SpellProjectile handles collision with the delivery's radius (0.15 m).
             var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            sphere.name = "Esfera";
+            sphere.name = "Sphere";
             sphere.transform.SetParent(root.transform, false);
             sphere.transform.localScale = Vector3.one * 0.3f;
             RemoveCollider(sphere);
@@ -313,7 +315,7 @@ namespace MageTower.EditorTools
             sphereRenderer.sharedMaterial = material;
             sphereRenderer.shadowCastingMode = ShadowCastingMode.Off;
 
-            var trailObject = new GameObject("Estela");
+            var trailObject = new GameObject("Trail");
             trailObject.transform.SetParent(root.transform, false);
             var trail = trailObject.AddComponent<TrailRenderer>();
             trail.time = 0.12f;
@@ -324,7 +326,7 @@ namespace MageTower.EditorTools
             trail.shadowCastingMode = ShadowCastingMode.Off;
             trail.receiveShadows = false;
 
-            var lightObject = new GameObject("Luz");
+            var lightObject = new GameObject("Light");
             lightObject.transform.SetParent(root.transform, false);
             var light = lightObject.AddComponent<Light>();
             light.type = LightType.Point;
@@ -339,7 +341,7 @@ namespace MageTower.EditorTools
         // Beam line (tinted with the spell's color), sparks and a light at the end point.
         private static GameObject CreateBeamObject(Material lineMaterial, Material sparkMaterial)
         {
-            var root = new GameObject("Rayo");
+            var root = new GameObject("Beam");
 
             var line = root.AddComponent<LineRenderer>();
             line.useWorldSpace = true;
@@ -351,7 +353,7 @@ namespace MageTower.EditorTools
             line.shadowCastingMode = ShadowCastingMode.Off;
             line.receiveShadows = false;
 
-            var sparksObject = new GameObject("Chispas");
+            var sparksObject = new GameObject("Sparks");
             sparksObject.transform.SetParent(root.transform, false);
             var sparks = sparksObject.AddComponent<ParticleSystem>();
             sparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -379,7 +381,7 @@ namespace MageTower.EditorTools
             sparksRenderer.shadowCastingMode = ShadowCastingMode.Off;
             sparksRenderer.receiveShadows = false;
 
-            var lightObject = new GameObject("Luz");
+            var lightObject = new GameObject("Light");
             lightObject.transform.SetParent(root.transform, false);
             var light = lightObject.AddComponent<Light>();
             light.type = LightType.Point;
@@ -397,7 +399,7 @@ namespace MageTower.EditorTools
 
         private static GameObject CreateImpactObject(Material material)
         {
-            var root = new GameObject("Impacto de proyectil");
+            var root = new GameObject("Projectile impact");
             var particles = root.AddComponent<ParticleSystem>();
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
@@ -487,11 +489,11 @@ namespace MageTower.EditorTools
         // Crosshair in the middle and, below it, the active spell name with its cooldown.
         private static GameObject CreateSpellHud(Transform canvas, Font font)
         {
-            RectTransform root = CreateRect("Hechizos", canvas);
+            RectTransform root = CreateRect("Spells", canvas);
             Stretch(root, 0f);
 
             // Crosshair.
-            RectTransform crosshairRect = CreateRect("Mira", root);
+            RectTransform crosshairRect = CreateRect("Crosshair", root);
             crosshairRect.anchorMin = crosshairRect.anchorMax = new Vector2(0.5f, 0.5f);
             crosshairRect.pivot = new Vector2(0.5f, 0.5f);
             crosshairRect.anchoredPosition = Vector2.zero;
@@ -505,13 +507,13 @@ namespace MageTower.EditorTools
             crosshairOutline.effectDistance = new Vector2(1f, -1f);
 
             // Active spell, bottom center.
-            RectTransform panel = CreateRect("Hechizo activo", root);
+            RectTransform panel = CreateRect("Active spell", root);
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0f);
             panel.pivot = new Vector2(0.5f, 0f);
             panel.anchoredPosition = new Vector2(0f, 48f);
             panel.sizeDelta = new Vector2(280f, 44f);
 
-            Text nameText = CreateText("Nombre", panel, font, 18, TextAnchor.UpperCenter);
+            Text nameText = CreateText("Name", panel, font, 18, TextAnchor.UpperCenter);
             nameText.text = "1. Misil";
             var nameRect = nameText.rectTransform;
             nameRect.anchorMin = new Vector2(0f, 1f);
@@ -520,7 +522,7 @@ namespace MageTower.EditorTools
             nameRect.anchoredPosition = Vector2.zero;
             nameRect.sizeDelta = new Vector2(0f, 24f);
 
-            RectTransform barBack = CreateRect("Recarga", panel);
+            RectTransform barBack = CreateRect("Cooldown", panel);
             barBack.anchorMin = new Vector2(0f, 0f);
             barBack.anchorMax = new Vector2(1f, 0f);
             barBack.pivot = new Vector2(0.5f, 0f);
@@ -530,7 +532,7 @@ namespace MageTower.EditorTools
             barImage.color = new Color(0f, 0f, 0f, 0.55f);
             barImage.raycastTarget = false;
 
-            RectTransform fill = CreateRect("Relleno", barBack);
+            RectTransform fill = CreateRect("Fill", barBack);
             Stretch(fill, 0f);
             var fillImage = fill.gameObject.AddComponent<Image>();
             fillImage.color = SpellColor;
@@ -550,7 +552,7 @@ namespace MageTower.EditorTools
             Material bodyMaterial = GetOrCreateLit("Dummy", new Color(0.85f, 0.75f, 0.55f), 0.2f);
             Material baseMaterial = GetOrCreateLit("DummyBase", new Color(0.35f, 0.3f, 0.28f), 0.2f);
 
-            var root = new GameObject("Diana");
+            var root = new GameObject("Training dummy");
 
             var health = root.AddComponent<Health>();
             SetFloat(health, "maxValue", 100f);
@@ -562,7 +564,7 @@ namespace MageTower.EditorTools
             root.AddComponent<TrainingDummy>();
 
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Cuerpo";
+            body.name = "Body";
             body.transform.SetParent(root.transform, false);
             body.transform.localPosition = new Vector3(0f, 1.1f, 0f);
             body.transform.localScale = new Vector3(0.8f, 0.9f, 0.8f);
@@ -582,7 +584,7 @@ namespace MageTower.EditorTools
         // Targets and physics cubes next to the measuring lane.
         private static void CreateShootingGallery(Transform level, Materials mats)
         {
-            var gallery = new GameObject("Galería de tiro (hechizos)").transform;
+            var gallery = new GameObject("Shooting gallery (spells)").transform;
             gallery.SetParent(level, false);
 
             Vector3[] dummyPositions =
@@ -602,7 +604,7 @@ namespace MageTower.EditorTools
             for (int i = 0; i < 3; i++)
             {
                 GameObject dummy = InstantiatePrefab(DummyPrefabPath, gallery);
-                dummy.name = $"Diana en fila {i + 1}";
+                dummy.name = $"Row target {i + 1}";
                 dummy.transform.localPosition = new Vector3(11f, 0f, 16f + i * 2.5f);
                 dummy.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             }
@@ -610,13 +612,15 @@ namespace MageTower.EditorTools
             // Stack of loose cubes: the projectile's knockback topples them.
             for (int i = 0; i < 3; i++)
             {
-                GameObject cube = Block($"Cubo suelto {i + 1}", new Vector3(9f, 0.4f + i * 0.8f, 5f),
+                GameObject cube = Block($"Loose cube {i + 1}", new Vector3(9f, 0.4f + i * 0.8f, 5f),
                     new Vector3(0.8f, 0.8f, 0.8f), mats.Accent, gallery);
                 GameObjectUtility.SetStaticEditorFlags(cube, 0);
                 var body = cube.AddComponent<Rigidbody>();
                 body.mass = 1f;
                 body.interpolation = RigidbodyInterpolation.Interpolate;
             }
+
+            CreateShieldPractice(level);
         }
     }
 }
