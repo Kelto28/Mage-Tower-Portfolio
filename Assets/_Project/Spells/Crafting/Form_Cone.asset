@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: Form_Cone
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Cono
-  description: 'Forma de crafteo: cono canalizado a corta distancia.'
+  displayName: Cone
+  description: 'Crafting form: a short-range channeled cone.'
   icon: {fileID: 0}
   color: {r: 1, g: 0.48, b: 0.18, a: 1}
   manaCost: 4
@@ -26,5 +26,5 @@ MonoBehaviour:
   damageType: 0
   effects: []
   tags:
-  - Cono
-  - Canalizado
+  - Cone
+  - Channeled

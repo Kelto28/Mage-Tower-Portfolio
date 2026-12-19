@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: ChanneledBeam
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Rayo canalizado
-  description: "Mant\xE9n el bot\xF3n: un rayo continuo que hace da\xF1o 10 veces por segundo mientras gasta man\xE1."
+  displayName: Channeled Beam
+  description: 'Hold the button: a continuous beam that deals damage 10 times a second while it drains mana.'
   icon: {fileID: 0}
   color: {r: 0.78, g: 0.5, b: 1, a: 1}
   manaCost: 4
@@ -28,5 +28,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5776676e2e5b7814684369e22f9e3781, type: 2}
   - {fileID: 11400000, guid: dbb424fdf53ad3649889c47a5beed3eb, type: 2}
   tags:
-  - Rayo
-  - Canalizado
+  - Beam
+  - Channeled

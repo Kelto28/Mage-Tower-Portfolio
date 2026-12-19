@@ -15,7 +15,7 @@ namespace MageTower.UI
     {
         [Tooltip("Arena to show. Empty = the first one in the scene.")]
         [SerializeField] private WaveDirector director;
-        [Tooltip("Scene loaded by \"Menú principal\" on the victory screen. Hidden if it's not in the build.")]
+        [Tooltip("Scene loaded by \"Main menu\" on the victory screen. Hidden if it's not in the build.")]
         [SerializeField] private string mainMenuSceneName = "MainMenu";
         [Tooltip("Seconds a banner stays fully visible.")]
         [Min(0.1f)]
@@ -74,11 +74,11 @@ namespace MageTower.UI
             countdownBanner = phase == ArenaPhase.Countdown;
             if (phase == ArenaPhase.Countdown)
             {
-                ShowBanner(director.WaveTitle(director.UpcomingWave), "¡Prepárate!");
+                ShowBanner(director.WaveTitle(director.UpcomingWave), "Get ready!");
             }
             else if (phase == ArenaPhase.PlayerDown)
             {
-                ShowBanner("Has caído", "La oleada empieza de nuevo");
+                ShowBanner("You fell", "The wave starts over");
             }
             RefreshCounter();
         }
@@ -86,13 +86,13 @@ namespace MageTower.UI
         private void OnWaveStarted(int wave, int total)
         {
             countdownBanner = false;
-            ShowBanner(director.WaveTitle(wave), "¡Que empiece!");
+            ShowBanner(director.WaveTitle(wave), "Fight!");
             RefreshCounter();
         }
 
         private void OnWaveCleared(int wave)
         {
-            if (wave < director.WaveCount) ShowBanner("¡Oleada superada!", "Recupera el aliento");
+            if (wave < director.WaveCount) ShowBanner("Wave cleared!", "Catch your breath");
             RefreshCounter();
         }
 
@@ -103,7 +103,7 @@ namespace MageTower.UI
             bannerGroup.alpha = 0f;
             bannerTimer = 0f;
             int total = Mathf.FloorToInt(seconds);
-            victoryTime.text = $"Tiempo: {total / 60:00}:{total % 60:00}";
+            victoryTime.text = $"Time: {total / 60:00}:{total % 60:00}";
             victoryPanel.SetActive(true);
 
             menuButton.gameObject.SetActive(Application.CanStreamedLevelBeLoaded(mainMenuSceneName));
@@ -143,7 +143,7 @@ namespace MageTower.UI
             if (countdownBanner && director != null)
             {
                 int seconds = Mathf.CeilToInt(director.PhaseTimeLeft);
-                bannerSubtitle.text = seconds > 0 ? seconds.ToString() : "¡Que empiece!";
+                bannerSubtitle.text = seconds > 0 ? seconds.ToString() : "Fight!";
                 bannerTimer = bannerTime;
             }
 
@@ -172,13 +172,13 @@ namespace MageTower.UI
 
             if (director.Phase == ArenaPhase.Victory)
             {
-                counterLabel.text = "Arena completada";
+                counterLabel.text = "Arena complete";
                 return;
             }
             int wave = Mathf.Clamp(director.UpcomingWave, 1, Mathf.Max(1, director.WaveCount));
             counterLabel.text = director.Phase == ArenaPhase.Fighting
-                ? $"Oleada {wave}/{director.WaveCount}    Enemigos: {director.Remaining}"
-                : $"Oleada {wave}/{director.WaveCount}";
+                ? $"Wave {wave}/{director.WaveCount}    Enemies: {director.Remaining}"
+                : $"Wave {wave}/{director.WaveCount}";
         }
 
         // Layout
@@ -216,7 +216,7 @@ namespace MageTower.UI
 
         private void BuildVictoryPanel(Transform root)
         {
-            RectTransform panel = CreateRect("Victoria", root);
+            RectTransform panel = CreateRect("Victory", root);
             panel.anchorMin = Vector2.zero;
             panel.anchorMax = Vector2.one;
             panel.offsetMin = Vector2.zero;
@@ -226,20 +226,20 @@ namespace MageTower.UI
             victoryPanel = panel.gameObject;
 
             Text title = CreateText("Title", panel, 120, TextAnchor.MiddleCenter);
-            title.text = "¡Victoria!";
+            title.text = "Victory!";
             title.color = new Color(1f, 0.86f, 0.45f);
             Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 200f), new Vector2(1200f, 160f));
 
             Text subtitle = CreateText("Subtitle", panel, 40, TextAnchor.MiddleCenter);
-            subtitle.text = "Has superado todas las oleadas";
+            subtitle.text = "You survived every wave";
             Place(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(1200f, 60f));
 
             victoryTime = CreateText("Time", panel, 48, TextAnchor.MiddleCenter);
             Place(victoryTime.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(1200f, 70f));
 
-            retryButton = CreateButton("Reintentar", panel, "Reintentar", new Vector2(0f, -90f));
+            retryButton = CreateButton("Retry", panel, "Retry", new Vector2(0f, -90f));
             retryButton.onClick.AddListener(Retry);
-            menuButton = CreateButton("Menu", panel, "Menú principal", new Vector2(0f, -180f));
+            menuButton = CreateButton("Menu", panel, "Main menu", new Vector2(0f, -180f));
             menuButton.onClick.AddListener(GoToMenu);
 
             var retryNav = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = menuButton };

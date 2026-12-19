@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace MageTower.EditorTools
 {
-    // Spell side of the generator: assets for the default spells (Misil, Rayo and Rayo canalizado),
+    // Spell side of the generator: assets for the default spells (Missile, Beam and Channeled Beam),
     // projectile, beam, impact and target prefabs, the mage's caster and the HUD crosshair. Like the
     // rest of the generator it only creates what's missing; existing assets are left for hand editing.
     public static partial class PrototypeSceneBuilder
@@ -48,7 +48,7 @@ namespace MageTower.EditorTools
         public static void AddSpellsToPrefabsMenu()
         {
             if (!EditorUtility.DisplayDialog("Mage Tower",
-                    "Creates any missing assets for the default spells (Misil, Rayo and Rayo canalizado, " +
+                    "Creates any missing assets for the default spells (Missile, Beam and Channeled Beam, " +
                     "in Assets/_Project/Spells and Prefabs/Spells) and the training dummy (Prefabs/TrainingDummy).\n\n" +
                     "Also, if they don't have them yet:\n" +
                     "• The Mage prefab gets a SpellCaster; if it already has one, the default spells it's " +
@@ -168,9 +168,9 @@ namespace MageTower.EditorTools
 
             GetOrCreateAsset<SpellDefinition>(DefaultSpellPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Misil";
+                so.FindProperty("displayName").stringValue = "Missile";
                 so.FindProperty("description").stringValue =
-                    "Una esfera de energía sólida que sale disparada hacia la mira y golpea al primer objeto que toca.";
+                    "A solid orb of energy that flies toward the crosshair and hits the first thing it touches.";
                 so.FindProperty("color").colorValue = SpellColor;
                 so.FindProperty("manaCost").floatValue = 5f;
                 so.FindProperty("cooldown").floatValue = 0.35f;
@@ -184,7 +184,7 @@ namespace MageTower.EditorTools
 
                 SerializedProperty tags = so.FindProperty("tags");
                 tags.arraySize = 1;
-                tags.GetArrayElementAtIndex(0).stringValue = "Proyectil";
+                tags.GetArrayElementAtIndex(0).stringValue = "Projectile";
             });
 
             EnsureBeamAssets(mats, overwrite, damage, knockback, impactMaterial);
@@ -242,9 +242,9 @@ namespace MageTower.EditorTools
 
             GetOrCreateAsset<SpellDefinition>(BeamSpellPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Rayo";
+                so.FindProperty("displayName").stringValue = "Beam";
                 so.FindProperty("description").stringValue =
-                    "Un rayo instantáneo que atraviesa hasta dos enemigos (cada uno recibe menos daño) y se detiene en las paredes.";
+                    "An instant beam that pierces up to two enemies (each takes less damage) and stops at walls.";
                 so.FindProperty("color").colorValue = BeamColor;
                 so.FindProperty("manaCost").floatValue = 12f;
                 so.FindProperty("cooldown").floatValue = 0.6f;
@@ -252,14 +252,14 @@ namespace MageTower.EditorTools
                 so.FindProperty("castMode").enumValueIndex = (int)SpellCastMode.Instant;
                 so.FindProperty("delivery").objectReferenceValue = beamDelivery;
                 SetObjectList(so.FindProperty("effects"), damage, knockback);
-                SetStringList(so.FindProperty("tags"), "Rayo");
+                SetStringList(so.FindProperty("tags"), "Beam");
             });
 
             GetOrCreateAsset<SpellDefinition>(ChannelSpellPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Rayo canalizado";
+                so.FindProperty("displayName").stringValue = "Channeled Beam";
                 so.FindProperty("description").stringValue =
-                    "Mantén el botón: un rayo continuo que hace daño 10 veces por segundo mientras gasta maná.";
+                    "Hold the button: a continuous beam that deals damage 10 times a second while it drains mana.";
                 so.FindProperty("color").colorValue = ChannelColor;
                 so.FindProperty("manaCost").floatValue = 4f;
                 so.FindProperty("cooldown").floatValue = 0.6f;
@@ -269,7 +269,7 @@ namespace MageTower.EditorTools
                 so.FindProperty("maxChannelDuration").floatValue = 3f;
                 so.FindProperty("delivery").objectReferenceValue = channelDelivery;
                 SetObjectList(so.FindProperty("effects"), tickDamage, softKnockback);
-                SetStringList(so.FindProperty("tags"), "Rayo", "Canalizado");
+                SetStringList(so.FindProperty("tags"), "Beam", "Channeled");
             });
         }
 
@@ -444,7 +444,7 @@ namespace MageTower.EditorTools
 
         // Mage, HUD and level
 
-        // Adds the caster with Misil, Rayo and Rayo canalizado in slots 1-3 (if it has none).
+        // Adds the caster with Missile, Beam and Channeled Beam in slots 1-3 (if it has none).
         private static void AddSpellCaster(GameObject player)
         {
             if (player.GetComponent<SpellCaster>() != null) return;
@@ -514,7 +514,7 @@ namespace MageTower.EditorTools
             panel.sizeDelta = new Vector2(280f, 44f);
 
             Text nameText = CreateText("Name", panel, font, 18, TextAnchor.UpperCenter);
-            nameText.text = "1. Misil";
+            nameText.text = "1. Missile";
             var nameRect = nameText.rectTransform;
             nameRect.anchorMin = new Vector2(0f, 1f);
             nameRect.anchorMax = new Vector2(1f, 1f);

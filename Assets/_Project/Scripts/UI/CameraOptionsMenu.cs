@@ -171,40 +171,40 @@ namespace MageTower.UI
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 16f, area.y + 12f, area.width - 32f, area.height - 24f));
 
-            GUILayout.Label("Opciones de cámara", titleStyle);
+            GUILayout.Label("Camera options", titleStyle);
             GUILayout.Space(6f);
             scroll = GUILayout.BeginScrollView(scroll);
 
             Header("Control");
-            s.mouseSensitivity = Slider("Sensibilidad del ratón", s.mouseSensitivity, 0.01f, 0.5f, "0.00");
-            s.stickSpeedHorizontal = Slider("Velocidad stick (horizontal)", s.stickSpeedHorizontal, 30f, 600f, "0");
-            s.stickSpeedVertical = Slider("Velocidad stick (vertical)", s.stickSpeedVertical, 30f, 600f, "0");
-            s.invertX = Toggle("Invertir eje X", s.invertX);
-            s.invertY = Toggle("Invertir eje Y", s.invertY);
-            s.rotationSmoothTime = Slider("Suavizado del giro", s.rotationSmoothTime, 0f, 0.2f, "0.00 s");
+            s.mouseSensitivity = Slider("Mouse sensitivity", s.mouseSensitivity, 0.01f, 0.5f, "0.00");
+            s.stickSpeedHorizontal = Slider("Stick speed (horizontal)", s.stickSpeedHorizontal, 30f, 600f, "0");
+            s.stickSpeedVertical = Slider("Stick speed (vertical)", s.stickSpeedVertical, 30f, 600f, "0");
+            s.invertX = Toggle("Invert X axis", s.invertX);
+            s.invertY = Toggle("Invert Y axis", s.invertY);
+            s.rotationSmoothTime = Slider("Rotation smoothing", s.rotationSmoothTime, 0f, 0.2f, "0.00 s");
 
-            Header("Encuadre");
-            s.distance = Slider("Distancia", s.distance, 2f, 12f, "0.0 m");
-            s.fieldOfView = Slider("Campo de visión", s.fieldOfView, 40f, 100f, "0°");
-            s.shoulderOffset = Slider("Desplazamiento lateral", s.shoulderOffset, -1.5f, 1.5f, "0.00 m");
+            Header("Framing");
+            s.distance = Slider("Distance", s.distance, 2f, 12f, "0.0 m");
+            s.fieldOfView = Slider("Field of view", s.fieldOfView, 40f, 100f, "0°");
+            s.shoulderOffset = Slider("Shoulder offset", s.shoulderOffset, -1.5f, 1.5f, "0.00 m");
 
-            Header("Suavizado del seguimiento");
+            Header("Follow smoothing");
             s.horizontalSmoothTime = Slider("Horizontal", s.horizontalSmoothTime, 0f, 0.5f, "0.00 s");
-            s.verticalSmoothTime = Slider("Vertical (suelo)", s.verticalSmoothTime, 0f, 0.5f, "0.00 s");
-            s.airborneVerticalSmoothTime = Slider("Vertical (en el aire)", s.airborneVerticalSmoothTime, 0f, 1f, "0.00 s");
+            s.verticalSmoothTime = Slider("Vertical (ground)", s.verticalSmoothTime, 0f, 0.5f, "0.00 s");
+            s.airborneVerticalSmoothTime = Slider("Vertical (airborne)", s.airborneVerticalSmoothTime, 0f, 1f, "0.00 s");
 
             Header("Blink");
-            s.blinkHorizontalSmoothTime = Slider("Suavizado horizontal", s.blinkHorizontalSmoothTime, 0f, 1f, "0.00 s");
-            s.blinkVerticalSmoothTime = Slider("Suavizado vertical", s.blinkVerticalSmoothTime, 0f, 1f, "0.00 s");
-            s.blinkRecoveryTime = Slider("Tiempo de recuperación", s.blinkRecoveryTime, 0f, 1.5f, "0.00 s");
-            s.blinkFovKick = Slider("Aumento de FOV", s.blinkFovKick, 0f, 20f, "0.0°");
+            s.blinkHorizontalSmoothTime = Slider("Horizontal smoothing", s.blinkHorizontalSmoothTime, 0f, 1f, "0.00 s");
+            s.blinkVerticalSmoothTime = Slider("Vertical smoothing", s.blinkVerticalSmoothTime, 0f, 1f, "0.00 s");
+            s.blinkRecoveryTime = Slider("Recovery time", s.blinkRecoveryTime, 0f, 1.5f, "0.00 s");
+            s.blinkFovKick = Slider("FOV kick", s.blinkFovKick, 0f, 20f, "0.0°");
 
             GUILayout.EndScrollView();
 
             GUILayout.Space(8f);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Restablecer", GUILayout.Height(30f))) ResetToDefaults();
-            if (GUILayout.Button("Cerrar (Tab)", GUILayout.Height(30f))) SetOpen(false);
+            if (GUILayout.Button("Reset", GUILayout.Height(30f))) ResetToDefaults();
+            if (GUILayout.Button("Close (Tab)", GUILayout.Height(30f))) SetOpen(false);
             GUILayout.EndHorizontal();
 
             GUILayout.EndArea();

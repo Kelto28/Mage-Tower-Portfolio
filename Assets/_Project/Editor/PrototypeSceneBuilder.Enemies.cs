@@ -10,7 +10,7 @@ using UnityEngine.Rendering;
 
 namespace MageTower.EditorTools
 {
-    // Enemy side of the generator: the enemies' missile spells and the Acólito, Acólito élite and
+    // Enemy side of the generator: the enemies' missile spells and the Acolyte, Elite acolyte and
     // Turret prefabs. Only creates what's missing, like the rest of the generator.
     public static partial class PrototypeSceneBuilder
     {
@@ -68,14 +68,14 @@ namespace MageTower.EditorTools
             });
             GetOrCreateAsset<SpellDefinition>(EnemyMissilePath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Misil enemigo";
-                so.FindProperty("description").stringValue = "Una esfera lenta que dispara cualquier enemigo.";
+                so.FindProperty("displayName").stringValue = "Enemy Missile";
+                so.FindProperty("description").stringValue = "A slow orb any enemy can fire.";
                 so.FindProperty("color").colorValue = EnemySpellColor;
                 so.FindProperty("manaCost").floatValue = 0f;
                 so.FindProperty("cooldown").floatValue = 0f;
                 so.FindProperty("delivery").objectReferenceValue = missileDelivery;
                 SetObjectList(so.FindProperty("effects"), missileDamage);
-                SetStringList(so.FindProperty("tags"), "Proyectil", "Enemigo");
+                SetStringList(so.FindProperty("tags"), "Projectile", "Enemy");
             });
 
             var volleyDamage = GetOrCreateAsset<DamageEffect>(EliteVolleyDamagePath, so =>
@@ -94,14 +94,14 @@ namespace MageTower.EditorTools
             });
             GetOrCreateAsset<SpellDefinition>(EliteVolleyPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Ráfaga élite";
-                so.FindProperty("description").stringValue = "Tres misiles en abanico.";
+                so.FindProperty("displayName").stringValue = "Elite Burst";
+                so.FindProperty("description").stringValue = "Three missiles in a fan.";
                 so.FindProperty("color").colorValue = EliteSpellColor;
                 so.FindProperty("manaCost").floatValue = 0f;
                 so.FindProperty("cooldown").floatValue = 0f;
                 so.FindProperty("delivery").objectReferenceValue = volleyDelivery;
                 SetObjectList(so.FindProperty("effects"), volleyDamage);
-                SetStringList(so.FindProperty("tags"), "Proyectil", "Enemigo");
+                SetStringList(so.FindProperty("tags"), "Projectile", "Enemy");
             });
             AssetDatabase.SaveAssets();
 

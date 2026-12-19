@@ -396,7 +396,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: '1 Fuego    2 Viento    3 Arcano    Q: cancelar'
+  m_Text: '1 Fire    2 Wind    3 Arcane    Q: cancel'
 --- !u!114 &6366545398798626709
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -655,7 +655,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Has ca\xEDdo..."
+  m_Text: You fell...
 --- !u!114 &4606139555585074551
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -750,7 +750,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 1. Misil
+  m_Text: 1. Missile
 --- !u!114 &3223171265076237430
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1121,7 +1121,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Escudo
+  m_Text: Shield
 --- !u!114 &1888491562625437326
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1352,7 +1352,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Efecto
+  m_Text: Effect
 --- !u!114 &5568809190008405344
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3176,7 +3176,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Forma
+  m_Text: Form
 --- !u!114 &25185677365904043
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3378,7 +3378,7 @@ MonoBehaviour:
   fillGraphic: {fileID: 5658248348258733612}
   valueLabel: {fileID: 9085202464398015693}
   shakeRoot: {fileID: 5571963884242477609}
-  prefix: "Man\xE1  "
+  prefix: 'Mana  '
   showMax: 1
   fillSharpness: 18
   delayedHoldTime: 0.45
@@ -3672,7 +3672,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Elemento
+  m_Text: Element
 --- !u!114 &5000866626865549174
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3875,7 +3875,7 @@ MonoBehaviour:
   fillGraphic: {fileID: 2847735033104965328}
   valueLabel: {fileID: 7592454605123462606}
   shakeRoot: {fileID: 2140327478926363771}
-  prefix: 'Vida  '
+  prefix: 'Health  '
   showMax: 1
   fillSharpness: 18
   delayedHoldTime: 0.45

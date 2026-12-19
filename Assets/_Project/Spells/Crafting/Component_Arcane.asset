@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 102480c5447fa1345893d9a5165b68ea, type: 3}
   m_Name: Component_Arcane
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellComponent
-  displayName: Arcano
+  displayName: Arcane
   color: {r: 0.72, g: 0.48, b: 1, a: 1}
   icon: {fileID: 0}
   formTemplate: {fileID: 11400000, guid: a2dcd6798b8579e41a26de7549ff9964, type: 2}
-  formName: Rayo
+  formName: Beam
   formDamageMultiplier: 1.2
   damageType: 3
   baseDamage: 18
-  elementName: arcano
+  elementName: Arcane
   specialEffects:
   - {fileID: 11400000, guid: ae39eb03a93a7594ab94c7b9fb76b4d0, type: 2}
-  effectName: encadenante
+  effectName: Binding
   effectDamageMultiplier: 0.9
   effectExtraManaCost: 3
   effectExtraCooldown: 0

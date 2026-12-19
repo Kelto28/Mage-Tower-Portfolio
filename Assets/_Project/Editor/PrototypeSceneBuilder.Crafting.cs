@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace MageTower.EditorTools
 {
-    // Spell crafting side of the generator: the five components (Fuego, Viento, Arcano, Hielo, Tierra), the form
+    // Spell crafting side of the generator: the five components (Fire, Wind, Arcane, Ice, Earth), the form
     // templates they use in slot 1, the special effects they add in slot 3, the cone visual, the
     // mage's SpellCrafter and the crafting HUD. Like the rest of the generator it only creates what's
     // missing; existing assets are left for hand editing.
@@ -53,7 +53,7 @@ namespace MageTower.EditorTools
         private static readonly Color IceColor = new Color(0.6f, 0.9f, 1f);
         private static readonly Color EarthColor = new Color(0.65f, 0.48f, 0.3f);
 
-        // Key order: 1 Fuego, 2 Viento, 3 Arcano, 4 Hielo, 5 Tierra (d-pad left, up, right, down, Y).
+        // Key order: 1 Fire, 2 Wind, 3 Arcane, 4 Ice, 5 Earth (d-pad left, up, right, down, Y).
         private static readonly string[] CraftingComponentPaths =
         {
             FireComponentPath, WindComponentPath, ArcaneComponentPath, IceComponentPath, EarthComponentPath
@@ -63,8 +63,8 @@ namespace MageTower.EditorTools
         public static void AddSpellCraftingMenu()
         {
             if (!EditorUtility.DisplayDialog("Mage Tower",
-                    "Creates any missing assets for spell crafting (components Fuego, Viento, Arcano, Hielo and " +
-                    "Tierra, their forms and effects, in Assets/_Project/Spells/Crafting, and Prefabs/Spells/Cone).\n\n" +
+                    "Creates any missing assets for spell crafting (components Fire, Wind, Arcane, Ice and " +
+                    "Earth, their forms and effects, in Assets/_Project/Spells/Crafting, and Prefabs/Spells/Cone).\n\n" +
                     "Also, if they don't have them yet:\n" +
                     "• The Mage prefab gets a SpellCrafter with the components (missing ones are appended).\n" +
                     "• The Interface prefab gets the crafting HUD.\n" +
@@ -222,7 +222,7 @@ namespace MageTower.EditorTools
                 if (effects.arraySize == 1 && effects.GetArrayElementAtIndex(0).objectReferenceValue == areaBurst)
                 {
                     SetObjectList(effects, chains);
-                    so.FindProperty("effectName").stringValue = "encadenante";
+                    so.FindProperty("effectName").stringValue = "Binding";
                     so.FindProperty("effectDamageMultiplier").floatValue = 0.9f;
                     so.FindProperty("effectExtraManaCost").floatValue = 3f;
                     so.FindProperty("effectExtraCooldown").floatValue = 0f;
@@ -354,8 +354,8 @@ namespace MageTower.EditorTools
             });
             var coneForm = GetOrCreateAsset<SpellDefinition>(ConeFormPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Cono";
-                so.FindProperty("description").stringValue = "Forma de crafteo: cono canalizado a corta distancia.";
+                so.FindProperty("displayName").stringValue = "Cone";
+                so.FindProperty("description").stringValue = "Crafting form: a short-range channeled cone.";
                 so.FindProperty("color").colorValue = FireColor;
                 so.FindProperty("manaCost").floatValue = 4f;
                 so.FindProperty("cooldown").floatValue = 0.8f;
@@ -364,7 +364,7 @@ namespace MageTower.EditorTools
                 so.FindProperty("manaPerSecond").floatValue = 18f;
                 so.FindProperty("maxChannelDuration").floatValue = 3f;
                 so.FindProperty("delivery").objectReferenceValue = coneDelivery;
-                SetStringList(so.FindProperty("tags"), "Cono", "Canalizado");
+                SetStringList(so.FindProperty("tags"), "Cone", "Channeled");
             });
 
             // The fan has no projectile prefab so each projectile takes its element's color.
@@ -380,15 +380,15 @@ namespace MageTower.EditorTools
             });
             var fanForm = GetOrCreateAsset<SpellDefinition>(FanFormPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Abanico";
-                so.FindProperty("description").stringValue = "Forma de crafteo: abanico de 3 proyectiles rápidos.";
+                so.FindProperty("displayName").stringValue = "Fan";
+                so.FindProperty("description").stringValue = "Crafting form: a fan of 3 fast projectiles.";
                 so.FindProperty("color").colorValue = WindColor;
                 so.FindProperty("manaCost").floatValue = 8f;
                 so.FindProperty("cooldown").floatValue = 0.5f;
                 so.FindProperty("repeatWhileHeld").boolValue = true;
                 so.FindProperty("castMode").enumValueIndex = (int)SpellCastMode.Instant;
                 so.FindProperty("delivery").objectReferenceValue = fanDelivery;
-                SetStringList(so.FindProperty("tags"), "Proyectil");
+                SetStringList(so.FindProperty("tags"), "Projectile");
             });
 
             var beamFormDelivery = GetOrCreateAsset<BeamDelivery>(BeamFormDeliveryPath, so =>
@@ -405,15 +405,15 @@ namespace MageTower.EditorTools
             });
             var beamForm = GetOrCreateAsset<SpellDefinition>(BeamFormPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Rayo";
-                so.FindProperty("description").stringValue = "Forma de crafteo: rayo instantáneo que atraviesa hasta dos enemigos.";
+                so.FindProperty("displayName").stringValue = "Beam";
+                so.FindProperty("description").stringValue = "Crafting form: an instant beam that pierces up to two enemies.";
                 so.FindProperty("color").colorValue = ArcaneColor;
                 so.FindProperty("manaCost").floatValue = 12f;
                 so.FindProperty("cooldown").floatValue = 0.7f;
                 so.FindProperty("repeatWhileHeld").boolValue = true;
                 so.FindProperty("castMode").enumValueIndex = (int)SpellCastMode.Instant;
                 so.FindProperty("delivery").objectReferenceValue = beamFormDelivery;
-                SetStringList(so.FindProperty("tags"), "Rayo");
+                SetStringList(so.FindProperty("tags"), "Beam");
             });
 
             // A single big, slower shard; no prefab so it takes the element's color.
@@ -426,15 +426,15 @@ namespace MageTower.EditorTools
             });
             var icicleForm = GetOrCreateAsset<SpellDefinition>(IcicleFormPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Carámbano";
-                so.FindProperty("description").stringValue = "Forma de crafteo: una lanza helada rápida que vuela recta, sin caída.";
+                so.FindProperty("displayName").stringValue = "Ice Lance";
+                so.FindProperty("description").stringValue = "Crafting form: a fast ice lance that flies straight, with no drop.";
                 so.FindProperty("color").colorValue = IceColor;
                 so.FindProperty("manaCost").floatValue = 9f;
                 so.FindProperty("cooldown").floatValue = 0.6f;
                 so.FindProperty("repeatWhileHeld").boolValue = true;
                 so.FindProperty("castMode").enumValueIndex = (int)SpellCastMode.Instant;
                 so.FindProperty("delivery").objectReferenceValue = icicleDelivery;
-                SetStringList(so.FindProperty("tags"), "Proyectil");
+                SetStringList(so.FindProperty("tags"), "Projectile");
             });
 
             // Artillery: five heavy rocks lobbed so they land on the crosshair.
@@ -450,37 +450,37 @@ namespace MageTower.EditorTools
             });
             var barrageForm = GetOrCreateAsset<SpellDefinition>(BarrageFormPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Alud";
-                so.FindProperty("description").stringValue = "Forma de crafteo: artillería de 5 rocas pesadas, más lentas, que caen en arco sobre la mira.";
+                so.FindProperty("displayName").stringValue = "Artillery";
+                so.FindProperty("description").stringValue = "Crafting form: artillery of 5 heavy, slower rocks that arc down onto the crosshair.";
                 so.FindProperty("color").colorValue = EarthColor;
                 so.FindProperty("manaCost").floatValue = 12f;
                 so.FindProperty("cooldown").floatValue = 1f;
                 so.FindProperty("repeatWhileHeld").boolValue = true;
                 so.FindProperty("castMode").enumValueIndex = (int)SpellCastMode.Instant;
                 so.FindProperty("delivery").objectReferenceValue = barrageDelivery;
-                SetStringList(so.FindProperty("tags"), "Proyectil", "Andanada");
+                SetStringList(so.FindProperty("tags"), "Projectile", "Volley");
             });
 
-            GetOrCreateAsset<SpellComponent>(FireComponentPath, so => SetupComponent(so, "Fuego", FireColor,
-                coneForm, "Cono", 0.25f,
-                DamageType.Fire, 20f, "ígneo",
-                burn, "abrasador", 0.8f, 2f, 0f));
-            GetOrCreateAsset<SpellComponent>(WindComponentPath, so => SetupComponent(so, "Viento", WindColor,
-                fanForm, "Abanico", 0.6f,
-                DamageType.Wind, 16f, "eólico",
-                strongKnockback, "huracanado", 0.9f, 2f, 0f));
-            GetOrCreateAsset<SpellComponent>(ArcaneComponentPath, so => SetupComponent(so, "Arcano", ArcaneColor,
-                beamForm, "Rayo", 1.2f,
-                DamageType.Arcane, 18f, "arcano",
-                chains, "encadenante", 0.9f, 3f, 0f));
-            GetOrCreateAsset<SpellComponent>(IceComponentPath, so => SetupComponent(so, "Hielo", IceColor,
-                icicleForm, "Carámbano", 1f,
-                DamageType.Ice, 16f, "gélido",
-                freeze, "congelante", 0.8f, 3f, 0.2f));
-            GetOrCreateAsset<SpellComponent>(EarthComponentPath, so => SetupComponent(so, "Tierra", EarthColor,
-                barrageForm, "Alud", 0.4f,
-                DamageType.Earth, 16f, "pétreo",
-                difficultTerrain, "cenagoso", 0.8f, 3f, 0.3f));
+            GetOrCreateAsset<SpellComponent>(FireComponentPath, so => SetupComponent(so, "Fire", FireColor,
+                coneForm, "Cone", 0.25f,
+                DamageType.Fire, 20f, "Fire",
+                burn, "Searing", 0.8f, 2f, 0f));
+            GetOrCreateAsset<SpellComponent>(WindComponentPath, so => SetupComponent(so, "Wind", WindColor,
+                fanForm, "Fan", 0.6f,
+                DamageType.Wind, 16f, "Wind",
+                strongKnockback, "Gusting", 0.9f, 2f, 0f));
+            GetOrCreateAsset<SpellComponent>(ArcaneComponentPath, so => SetupComponent(so, "Arcane", ArcaneColor,
+                beamForm, "Beam", 1.2f,
+                DamageType.Arcane, 18f, "Arcane",
+                chains, "Binding", 0.9f, 3f, 0f));
+            GetOrCreateAsset<SpellComponent>(IceComponentPath, so => SetupComponent(so, "Ice", IceColor,
+                icicleForm, "Ice Lance", 1f,
+                DamageType.Ice, 16f, "Ice",
+                freeze, "Freezing", 0.8f, 3f, 0.2f));
+            GetOrCreateAsset<SpellComponent>(EarthComponentPath, so => SetupComponent(so, "Earth", EarthColor,
+                barrageForm, "Artillery", 0.4f,
+                DamageType.Earth, 16f, "Stone",
+                difficultTerrain, "Miring", 0.8f, 3f, 0.3f));
 
             AssetDatabase.SaveAssets();
         }
@@ -550,7 +550,7 @@ namespace MageTower.EditorTools
             panel.anchoredPosition = new Vector2(0f, -40f);
             panel.sizeDelta = new Vector2(300f, 110f);
 
-            string[] captions = { "Forma", "Elemento", "Efecto" };
+            string[] captions = { "Form", "Element", "Effect" };
             string[] slotNames = { "form", "element", "effect" };
             var sockets = new Object[captions.Length];
             var labels = new Object[captions.Length];
@@ -582,7 +582,7 @@ namespace MageTower.EditorTools
             }
 
             Text legend = CreateText("Keys", panel, font, 13, TextAnchor.MiddleCenter);
-            legend.text = "1 Fuego    2 Viento    3 Arcano    4 Hielo    5 Tierra    Q: cancelar";
+            legend.text = "1 Fire    2 Wind    3 Arcane    4 Ice    5 Earth    Q: cancel";
             legend.horizontalOverflow = HorizontalWrapMode.Overflow;
             legend.color = new Color(1f, 1f, 1f, 0.8f);
             SetCenteredTop(legend.rectTransform, 0f, -80f, new Vector2(420f, 20f));

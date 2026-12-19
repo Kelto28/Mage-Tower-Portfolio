@@ -228,9 +228,9 @@ namespace MageTower.EditorTools
             var so = new SerializedObject(director);
             SerializedProperty waves = so.FindProperty("waves");
             waves.arraySize = 3;
-            SetWave(waves.GetArrayElementAtIndex(0), "Oleada 1", (acolyte, 3));
-            SetWave(waves.GetArrayElementAtIndex(1), "Oleada 2", (acolyte, 2), (turret, 2));
-            SetWave(waves.GetArrayElementAtIndex(2), "Oleada final", (acolyte, 4), (elite, 1));
+            SetWave(waves.GetArrayElementAtIndex(0), "Wave 1", (acolyte, 3));
+            SetWave(waves.GetArrayElementAtIndex(1), "Wave 2", (acolyte, 2), (turret, 2));
+            SetWave(waves.GetArrayElementAtIndex(2), "Final wave", (acolyte, 4), (elite, 1));
             so.ApplyModifiedPropertiesWithoutUndo();
             return director;
         }

@@ -54,7 +54,7 @@ namespace MageTower.UI
             if (statusText != null)
             {
                 float wait = shield.CooldownRemaining;
-                statusText.text = shield.IsBroken ? $"Roto {wait:0.0} s" : shield.IsRaised ? "Activo" : string.Empty;
+                statusText.text = shield.IsBroken ? $"Broken {wait:0.0} s" : shield.IsRaised ? "Active" : string.Empty;
             }
         }
     }

@@ -145,15 +145,15 @@ namespace MageTower.EditorTools
 
             GetOrCreateAsset<SpellDefinition>(TurretSpellPath, so =>
             {
-                so.FindProperty("displayName").stringValue = "Misil de torreta";
-                so.FindProperty("description").stringValue = "Disparo lento de la torreta de práctica.";
+                so.FindProperty("displayName").stringValue = "Turret Missile";
+                so.FindProperty("description").stringValue = "Slow shot from the practice turret.";
                 so.FindProperty("color").colorValue = TurretShotColor;
                 so.FindProperty("manaCost").floatValue = 0f;
                 so.FindProperty("cooldown").floatValue = 0f;
                 so.FindProperty("repeatWhileHeld").boolValue = false;
                 so.FindProperty("delivery").objectReferenceValue = delivery;
                 SetObjectList(so.FindProperty("effects"), damage);
-                SetStringList(so.FindProperty("tags"), "Proyectil", "Enemigo");
+                SetStringList(so.FindProperty("tags"), "Projectile", "Enemy");
             });
 
             SavePrefab(PracticeTurretPrefabPath, false, CreatePracticeTurretObject);
@@ -197,7 +197,7 @@ namespace MageTower.EditorTools
             SetReference(feedback, "hitParticles", sparks);
         }
 
-        // "Escudo" label, bar and status text, under the blink charges.
+        // "Shield" label, bar and status text, under the blink charges.
         private static GameObject CreateShieldHud(Transform panel, Font font)
         {
             RectTransform row = CreateRect("Shield", panel);
@@ -207,7 +207,7 @@ namespace MageTower.EditorTools
             row.sizeDelta = new Vector2(360f, 20f);
 
             Text label = CreateText("Label", row, font, 14, TextAnchor.MiddleLeft);
-            label.text = "Escudo";
+            label.text = "Shield";
             RectTransform labelRect = label.rectTransform;
             labelRect.anchorMin = new Vector2(0f, 0f);
             labelRect.anchorMax = new Vector2(0f, 1f);

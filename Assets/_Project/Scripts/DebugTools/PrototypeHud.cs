@@ -32,24 +32,24 @@ namespace MageTower.DebugTools
             {
                 Vector3 v = motor.HorizontalVelocity;
                 GUI.Label(new Rect(Screen.width - 420f, 16f, 400f, 22f),
-                    $"Suelo: {(motor.IsGrounded ? "sí" : "no")}   Vel: {v.magnitude:0.0} m/s   Vert: {motor.VerticalVelocity:0.0}",
+                    $"Grounded: {(motor.IsGrounded ? "yes" : "no")}   Speed: {v.magnitude:0.0} m/s   Vert: {motor.VerticalVelocity:0.0}",
                     rightStyle);
             }
 
             if (showControls)
             {
                 const string controls =
-                    "WASD / stick izq: mover\n" +
-                    "Ratón / stick der: cámara\n" +
-                    "Espacio / A: saltar (mantener = más alto)\n" +
-                    "Shift / clic der / B / R1: blink\n" +
-                    "E / LT (mantener): escudo (levantarlo justo antes del impacto devuelve el proyectil)\n" +
-                    "Clic izq / RT: lanzar hechizo (mantener = repetir)\n" +
-                    "Q / L1: crear hechizo, luego 3 componentes con 1-5 / cruceta / Y\n" +
-                    "   (1.º forma, 2.º elemento, 3.º efecto; Q otra vez cancela)\n" +
-                    "1-4 / cruceta: elegir hechizo\n" +
-                    "Tab / F1 / Start: opciones de cámara\n" +
-                    "Esc: liberar cursor";
+                    "WASD / left stick: move\n" +
+                    "Mouse / right stick: camera\n" +
+                    "Space / A: jump (hold = higher)\n" +
+                    "Shift / right click / B / R1: blink\n" +
+                    "E / LT (hold): shield (raise it just before impact to reflect the projectile)\n" +
+                    "Left click / RT: cast spell (hold = repeat)\n" +
+                    "Q / L1: craft a spell, then 3 components with 1-5 / d-pad / Y\n" +
+                    "   (1st form, 2nd element, 3rd effect; Q again cancels)\n" +
+                    "1-4 / d-pad: select spell\n" +
+                    "Tab / F1 / Start: camera options\n" +
+                    "Esc: release cursor";
                 GUI.Label(new Rect(Screen.width - 420f, Screen.height - 195f, 400f, 185f), controls, rightStyle);
             }
         }

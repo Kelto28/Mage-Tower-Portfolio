@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: Form_Fan
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Abanico
-  description: "Forma de crafteo: abanico de 3 proyectiles r\xE1pidos."
+  displayName: Fan
+  description: 'Crafting form: a fan of 3 fast projectiles.'
   icon: {fileID: 0}
   color: {r: 0.55, g: 1, b: 0.72, a: 1}
   manaCost: 8
@@ -26,4 +26,4 @@ MonoBehaviour:
   damageType: 0
   effects: []
   tags:
-  - Proyectil
+  - Projectile

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: Form_Artillery
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Alud
-  description: "Forma de crafteo: artiller\xEDa de 5 rocas pesadas, m\xE1s lentas, que caen en arco sobre la mira."
+  displayName: Artillery
+  description: 'Crafting form: artillery of 5 heavy, slower rocks that arc down onto the crosshair.'
   icon: {fileID: 0}
   color: {r: 0.65, g: 0.48, b: 0.3, a: 1}
   manaCost: 12
@@ -26,5 +26,5 @@ MonoBehaviour:
   damageType: 0
   effects: []
   tags:
-  - Proyectil
-  - Andanada
+  - Projectile
+  - Volley

@@ -4994,17 +4994,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Arena.WaveDirector
   waves:
-  - title: Oleada 1
+  - title: Wave 1
     spawns:
     - prefab: {fileID: 7772413346709701458, guid: 01033d71925a55d4298fcb0e05be3e8b, type: 3}
       count: 3
-  - title: Oleada 2
+  - title: Wave 2
     spawns:
     - prefab: {fileID: 7772413346709701458, guid: 01033d71925a55d4298fcb0e05be3e8b, type: 3}
       count: 2
     - prefab: {fileID: 8783504535407094804, guid: 4477eb7b9cd5b374c9131884d951efa4, type: 3}
       count: 2
-  - title: Oleada final
+  - title: Final wave
     spawns:
     - prefab: {fileID: 7772413346709701458, guid: 01033d71925a55d4298fcb0e05be3e8b, type: 3}
       count: 4

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: SolidProjectile
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Misil
-  description: "Una esfera de energ\xEDa s\xF3lida que sale disparada hacia la mira y golpea al primer objeto que toca."
+  displayName: Missile
+  description: 'A solid orb of energy that flies toward the crosshair and hits the first thing it touches.'
   icon: {fileID: 0}
   color: {r: 1, g: 0.62, b: 0.25, a: 1}
   manaCost: 5
@@ -28,4 +28,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae27753587da77b4d99cb2cb395024fe, type: 2}
   - {fileID: 11400000, guid: 4658fad1f6279e2479ca127adc297dff, type: 2}
   tags:
-  - Proyectil
+  - Projectile

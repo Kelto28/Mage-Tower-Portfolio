@@ -21,7 +21,7 @@ namespace MageTower.UI
         [SerializeField] private Graphic[] sockets = new Graphic[0];
         [Tooltip("Name of the component in each socket (optional).")]
         [SerializeField] private Text[] socketLabels = new Text[0];
-        [Tooltip("Key legend (\"1 Fuego  2 Viento...\").")]
+        [Tooltip("Key legend (\"1 Fire  2 Wind...\").")]
         [SerializeField] private Text legendText;
         [Tooltip("Message under the crosshair: the crafted spell's name, or why crafting failed.")]
         [SerializeField] private Text messageText;
@@ -93,13 +93,13 @@ namespace MageTower.UI
             switch (reason)
             {
                 case CraftFailReason.Cooldown:
-                    ShowMessage("Aún no puedes crear otro hechizo", new Color(1f, 1f, 1f, 0.7f));
+                    ShowMessage("You can't craft another spell yet", new Color(1f, 1f, 1f, 0.7f));
                     break;
                 case CraftFailReason.NotEnoughMana:
-                    ShowMessage("Sin maná para crear", new Color(0.55f, 0.7f, 1f));
+                    ShowMessage("Not enough mana to craft", new Color(0.55f, 0.7f, 1f));
                     break;
                 case CraftFailReason.InvalidCombination:
-                    ShowMessage("La combinación se deshace", new Color(1f, 0.5f, 0.45f));
+                    ShowMessage("The combination falls apart", new Color(1f, 0.5f, 0.45f));
                     break;
             }
             Refresh();
@@ -169,7 +169,7 @@ namespace MageTower.UI
                     string dpad = i < DpadNames.Length ? DpadNames[i] : string.Empty;
                     legend.Append($"{i + 1}/{dpad} {component.DisplayName}");
                 }
-                legend.Append("    Q: cancelar");
+                legend.Append("    Q: cancel");
                 legendText.text = legend.ToString();
             }
         }

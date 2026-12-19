@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 102480c5447fa1345893d9a5165b68ea, type: 3}
   m_Name: Component_Earth
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellComponent
-  displayName: Tierra
+  displayName: Earth
   color: {r: 0.65, g: 0.48, b: 0.3, a: 1}
   icon: {fileID: 0}
   formTemplate: {fileID: 11400000, guid: 40e3fc47986b18d46adb89b065482da9, type: 2}
-  formName: Alud
+  formName: Artillery
   formDamageMultiplier: 0.4
   damageType: 5
   baseDamage: 16
-  elementName: "p\xE9treo"
+  elementName: Stone
   specialEffects:
   - {fileID: 11400000, guid: 57da2b137354c2d43a270f3cb8adc06c, type: 2}
-  effectName: cenagoso
+  effectName: Miring
   effectDamageMultiplier: 0.8
   effectExtraManaCost: 3
   effectExtraCooldown: 0.3

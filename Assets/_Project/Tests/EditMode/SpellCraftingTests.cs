@@ -22,16 +22,16 @@ namespace MageTower.Tests
         [SetUp]
         public void SetUp()
         {
-            coneForm = Form("Cono", Make<ConeDelivery>(), manaCost: 4f, cooldown: 0.8f);
-            SpellDefinition fanForm = Form("Abanico", Make<ProjectileDelivery>(), manaCost: 8f, cooldown: 0.5f);
-            beamForm = Form("Rayo", Make<BeamDelivery>(), manaCost: 12f, cooldown: 0.7f);
+            coneForm = Form("Cone", Make<ConeDelivery>(), manaCost: 4f, cooldown: 0.8f);
+            SpellDefinition fanForm = Form("Fan", Make<ProjectileDelivery>(), manaCost: 8f, cooldown: 0.5f);
+            beamForm = Form("Beam", Make<BeamDelivery>(), manaCost: 12f, cooldown: 0.7f);
             burn = Make<BurnEffect>();
             burst = Make<AreaBurstEffect>();
 
-            fire = Component("Fuego", coneForm, "Cono", 0.25f, DamageType.Fire, 20f, "ígneo", burn, "abrasador", 0.8f, 2f, 0f);
-            wind = Component("Viento", fanForm, "Abanico", 0.6f, DamageType.Wind, 16f, "eólico",
-                Make<KnockbackEffect>(), "huracanado", 0.9f, 2f, 0f);
-            arcane = Component("Arcano", beamForm, "Rayo", 1.2f, DamageType.Arcane, 18f, "arcano", burst, "explosivo", 0.7f, 4f, 0.2f);
+            fire = Component("Fire", coneForm, "Cone", 0.25f, DamageType.Fire, 20f, "Fire", burn, "Searing", 0.8f, 2f, 0f);
+            wind = Component("Wind", fanForm, "Fan", 0.6f, DamageType.Wind, 16f, "Wind",
+                Make<KnockbackEffect>(), "Gusting", 0.9f, 2f, 0f);
+            arcane = Component("Arcane", beamForm, "Beam", 1.2f, DamageType.Arcane, 18f, "Arcane", burst, "Explosive", 0.7f, 4f, 0.2f);
         }
 
         [TearDown]
@@ -78,7 +78,7 @@ namespace MageTower.Tests
             SpellDefinition spell = Track(SpellForge.Craft(arcane, fire, wind));
 
             Assert.That(spell.Color, Is.EqualTo(fire.Color));
-            Assert.That(spell.DisplayName, Is.EqualTo("Rayo ígneo huracanado"));
+            Assert.That(spell.DisplayName, Is.EqualTo("Gusting Fire Beam"));
         }
 
         [Test]
@@ -98,7 +98,7 @@ namespace MageTower.Tests
             Track(SpellForge.Craft(fire, arcane, fire));
 
             Assert.That(coneForm.Effects.Count, Is.EqualTo(effectsBefore));
-            Assert.That(coneForm.DisplayName, Is.EqualTo("Cono"));
+            Assert.That(coneForm.DisplayName, Is.EqualTo("Cone"));
             Assert.That(coneForm.DamageType, Is.EqualTo(DamageType.None));
         }
 
@@ -138,10 +138,10 @@ namespace MageTower.Tests
         {
             SpellEffect freeze = Make<SlowEffect>();
             SpellEffect terrain = Make<DifficultTerrainEffect>();
-            SpellComponent ice = Component("Hielo", Form("Carámbano", Make<ProjectileDelivery>(), 9f, 0.6f), "Carámbano", 1f,
-                DamageType.Ice, 16f, "gélido", freeze, "congelante", 0.8f, 3f, 0.2f);
-            SpellComponent earth = Component("Tierra", Form("Alud", Make<ProjectileDelivery>(), 12f, 1f), "Alud", 0.4f,
-                DamageType.Earth, 16f, "pétreo", terrain, "cenagoso", 0.8f, 3f, 0.3f);
+            SpellComponent ice = Component("Ice", Form("Ice Lance", Make<ProjectileDelivery>(), 9f, 0.6f), "Ice Lance", 1f,
+                DamageType.Ice, 16f, "Ice", freeze, "Freezing", 0.8f, 3f, 0.2f);
+            SpellComponent earth = Component("Earth", Form("Artillery", Make<ProjectileDelivery>(), 12f, 1f), "Artillery", 0.4f,
+                DamageType.Earth, 16f, "Stone", terrain, "Miring", 0.8f, 3f, 0.3f);
 
             SpellDefinition spell = Track(SpellForge.Craft(earth, ice, arcane));
             Assert.That(spell.Delivery, Is.InstanceOf<ProjectileDelivery>());
@@ -152,7 +152,7 @@ namespace MageTower.Tests
             SpellDefinition other = Track(SpellForge.Craft(arcane, earth, ice));
             Assert.That(other.DamageType, Is.EqualTo(DamageType.Earth));
             Assert.That(other.Effects, Has.Member(freeze));
-            Assert.That(other.DisplayName, Is.EqualTo("Rayo pétreo congelante"));
+            Assert.That(other.DisplayName, Is.EqualTo("Freezing Stone Beam"));
         }
 
         [Test]

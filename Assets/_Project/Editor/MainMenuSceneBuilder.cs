@@ -32,20 +32,20 @@ namespace MageTower.EditorTools
         private static readonly Color AccentColor = new Color(0.95f, 0.76f, 0.31f);
         private static readonly Color SoftTextColor = new Color(0.78f, 0.76f, 0.86f);
 
-        /// <summary>Default "Cómo jugar" text. Once generated, edit it directly on the Text in the scene.</summary>
+        /// <summary>Default "How to Play" text. Once generated, edit it directly on the Text in the scene.</summary>
         private const string HowToPlayText =
             "<color=#F2C14E><b>Objetivo</b></color>\n" +
-            "Recorre el nivel con tu mago. Vigila la vida y el maná: el blink y los hechizos gastan maná, " +
-            "que se recupera solo unos segundos después de usarlo.\n\n" +
-            "<color=#F2C14E><b>Controles</b></color>   (teclado y ratón  /  mando)\n" +
-            "<b>Moverse:</b>  WASD o flechas  /  stick izquierdo\n" +
-            "<b>Cámara:</b>  ratón  /  stick derecho\n" +
-            "<b>Saltar:</b>  Espacio  /  A (Cruz). Mantén pulsado para saltar más alto.\n" +
-            "<b>Blink (teletransporte corto):</b>  Shift izquierdo o clic derecho  /  B (Círculo) o RB (R1)\n" +
-            "<b>Lanzar hechizo:</b>  clic izquierdo  /  RT (R2)\n" +
-            "<b>Elegir hechizo:</b>  1 a 4  /  cruceta izquierda y derecha\n" +
-            "<b>Opciones de cámara:</b>  Tab o F1  /  Start\n" +
-            "<b>Liberar el cursor:</b>  Escape (haz clic para volver a jugar)";
+            "Explore the level with your mage. Watch your health and mana: the blink and spells cost mana, " +
+            "which refills on its own a few seconds after you stop using it.\n\n" +
+            "<color=#F2C14E><b>Controls</b></color>   (keyboard and mouse  /  gamepad)\n" +
+            "<b>Move:</b>  WASD or arrow keys  /  left stick\n" +
+            "<b>Camera:</b>  mouse  /  right stick\n" +
+            "<b>Jump:</b>  Space  /  A (Cross). Hold to jump higher.\n" +
+            "<b>Blink (short teleport):</b>  Left Shift or right click  /  B (Circle) or RB (R1)\n" +
+            "<b>Cast spell:</b>  left click  /  RT (R2)\n" +
+            "<b>Select spell:</b>  1 to 4  /  d-pad left and right\n" +
+            "<b>Camera options:</b>  Tab or F1  /  Start\n" +
+            "<b>Release the cursor:</b>  Escape (click to resume playing)";
 
         // Menus
 
@@ -84,7 +84,7 @@ namespace MageTower.EditorTools
             int index = 0;
             if (File.Exists(MenuScenePath)) scenes.Insert(index++, new EditorBuildSettingsScene(MenuScenePath, true));
             if (File.Exists(GameScenePath)) scenes.Insert(index++, new EditorBuildSettingsScene(GameScenePath, true));
-            else Debug.LogWarning("[Mage Tower] " + GameScenePath + " does not exist: create the game scene so that \"Jugar\" works.");
+            else Debug.LogWarning("[Mage Tower] " + GameScenePath + " does not exist: create the game scene so that \"Play\" works.");
             if (File.Exists(ArenaScenePath)) scenes.Insert(index, new EditorBuildSettingsScene(ArenaScenePath, true));
 
             EditorBuildSettings.scenes = scenes.ToArray();
@@ -118,32 +118,32 @@ namespace MageTower.EditorTools
             // --- Main panel ---
             RectTransform mainPanel = CreatePanel("MainPanel", canvasRect, new Vector2(480f, 480f), new Vector2(0f, -110f),
                 false, 20, new RectOffset(0, 0, 0, 0));
-            Button play = CreateButton("Play", mainPanel, font, "Jugar");
+            Button play = CreateButton("Play", mainPanel, font, "Play");
             Button arena = CreateButton("Arena", mainPanel, font, "Arena");
-            Button options = CreateButton("Options", mainPanel, font, "Opciones");
-            Button howToPlay = CreateButton("HowToPlay", mainPanel, font, "Cómo jugar");
-            Button exit = CreateButton("Exit", mainPanel, font, "Salir");
+            Button options = CreateButton("Options", mainPanel, font, "Options");
+            Button howToPlay = CreateButton("HowToPlay", mainPanel, font, "How to Play");
+            Button exit = CreateButton("Exit", mainPanel, font, "Exit");
 
             // --- Options panel ---
             RectTransform optionsPanel = CreatePanel("OptionsPanel", canvasRect, new Vector2(960f, 640f), new Vector2(0f, -110f),
                 true, 18, new RectOffset(56, 56, 40, 40));
-            CreateHeader(optionsPanel, font, "Opciones");
-            Slider volume = CreateSliderRow(optionsPanel, font, "Volumen general", 0f, 1f, false, out Text volumeValue);
-            Slider quality = CreateSliderRow(optionsPanel, font, "Calidad gráfica", 0f, Mathf.Max(0, QualitySettings.names.Length - 1),
+            CreateHeader(optionsPanel, font, "Options");
+            Slider volume = CreateSliderRow(optionsPanel, font, "Master volume", 0f, 1f, false, out Text volumeValue);
+            Slider quality = CreateSliderRow(optionsPanel, font, "Graphics quality", 0f, Mathf.Max(0, QualitySettings.names.Length - 1),
                 true, out Text qualityValue);
-            Toggle fullscreen = CreateToggleRow(optionsPanel, font, "Pantalla completa");
-            Toggle vSync = CreateToggleRow(optionsPanel, font, "Sincronización vertical");
+            Toggle fullscreen = CreateToggleRow(optionsPanel, font, "Fullscreen");
+            Toggle vSync = CreateToggleRow(optionsPanel, font, "VSync");
             Text cameraNote = CreateText("CameraNote", optionsPanel, font, 22, TextAnchor.MiddleLeft, SoftTextColor, false);
             cameraNote.fontStyle = FontStyle.Italic;
-            cameraNote.text = "Las opciones de cámara (sensibilidad, invertir ejes...) se cambian durante la partida con Tab / F1 / Start.";
+            cameraNote.text = "Camera options (sensitivity, inverted axes...) are changed in game with Tab / F1 / Start.";
             cameraNote.horizontalOverflow = HorizontalWrapMode.Wrap;
             AddFlexibleSpace(optionsPanel);
-            Button optionsBack = CreateButton("Back", optionsPanel, font, "Volver");
+            Button optionsBack = CreateButton("Back", optionsPanel, font, "Back");
 
             // --- How to play panel ---
             RectTransform howToPlayPanel = CreatePanel("HowToPlayPanel", canvasRect, new Vector2(1200f, 760f), new Vector2(0f, -140f),
                 true, 14, new RectOffset(56, 56, 36, 36));
-            CreateHeader(howToPlayPanel, font, "Cómo jugar");
+            CreateHeader(howToPlayPanel, font, "How to Play");
             Text instructions = CreateText("Instructions", howToPlayPanel, font, 27, TextAnchor.UpperLeft, Color.white, false);
             instructions.fontStyle = FontStyle.Normal;
             instructions.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -152,7 +152,7 @@ namespace MageTower.EditorTools
             instructions.supportRichText = true;
             instructions.text = HowToPlayText;
             instructions.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            Button howToPlayBack = CreateButton("Back", howToPlayPanel, font, "Volver");
+            Button howToPlayBack = CreateButton("Back", howToPlayPanel, font, "Back");
 
             optionsPanel.gameObject.SetActive(false);
             howToPlayPanel.gameObject.SetActive(false);

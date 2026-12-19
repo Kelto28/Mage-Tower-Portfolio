@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: Form_IceLance
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: "Car\xE1mbano"
-  description: "Forma de crafteo: una lanza helada r\xE1pida que vuela recta, sin ca\xEDda."
+  displayName: Ice Lance
+  description: 'Crafting form: a fast ice lance that flies straight, with no drop.'
   icon: {fileID: 0}
   color: {r: 0.6, g: 0.9, b: 1, a: 1}
   manaCost: 9
@@ -26,4 +26,4 @@ MonoBehaviour:
   damageType: 0
   effects: []
   tags:
-  - Proyectil
+  - Projectile

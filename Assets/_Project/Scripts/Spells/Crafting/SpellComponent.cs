@@ -14,7 +14,7 @@ namespace MageTower.Spells
     {
         [Header("Identity")]
         [Tooltip("Name the player sees (crafting HUD).")]
-        [SerializeField] private string displayName = "Componente";
+        [SerializeField] private string displayName = "Component";
         [Tooltip("Color in the crafting HUD. Spells whose element is this component take this color.")]
         [SerializeField] private Color color = Color.white;
         [Tooltip("UI icon (optional).")]
@@ -25,8 +25,8 @@ namespace MageTower.Spells
                  "cooldown and any effects every spell of this form has. Its own damage effects are kept, " +
                  "so leave damage out of it.")]
         [SerializeField] private SpellDefinition formTemplate;
-        [Tooltip("Noun for the spell's name (\"Cono\", \"Rayo\"...).")]
-        [SerializeField] private string formName = "Forma";
+        [Tooltip("Noun that ends the spell's name (\"Cone\", \"Beam\"...).")]
+        [SerializeField] private string formName = "Form";
         [Tooltip("Multiplies the element's base damage. Low for forms that hit many times (channeled, several projectiles).")]
         [Min(0f)]
         [SerializeField] private float formDamageMultiplier = 1f;
@@ -37,14 +37,14 @@ namespace MageTower.Spells
         [Tooltip("Damage per hit before the form and effect multipliers.")]
         [Min(0f)]
         [SerializeField] private float baseDamage = 20f;
-        [Tooltip("Adjective for the spell's name (\"ígneo\", \"arcano\"...).")]
-        [SerializeField] private string elementName = "elemental";
+        [Tooltip("Word before the form in the spell's name (\"Fire\", \"Arcane\"...).")]
+        [SerializeField] private string elementName = "Elemental";
 
         [Header("Slot 3: special effect")]
         [Tooltip("Effects added to the spell when this component is third (burn, knockback, area burst...).")]
         [SerializeField] private List<SpellEffect> specialEffects = new List<SpellEffect>();
-        [Tooltip("Adjective for the spell's name (\"abrasador\", \"explosivo\"...).")]
-        [SerializeField] private string effectName = "especial";
+        [Tooltip("Adjective that starts the spell's name (\"Searing\", \"Freezing\"...).")]
+        [SerializeField] private string effectName = "Special";
         [Tooltip("Multiplies the element's base damage.")]
         [Min(0f)]
         [SerializeField] private float effectDamageMultiplier = 1f;
