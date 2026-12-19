@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: EnemyMissile
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Misil enemigo
-  description: Una esfera lenta que dispara cualquier enemigo.
+  displayName: Enemy Missile
+  description: 'A slow orb any enemy can fire.'
   icon: {fileID: 0}
   color: {r: 1, g: 0.25, b: 0.3, a: 1}
   manaCost: 0
@@ -27,5 +27,5 @@ MonoBehaviour:
   effects:
   - {fileID: 11400000, guid: 1eb3cd20cbb29c540a117e4782092ff6, type: 2}
   tags:
-  - Proyectil
-  - Enemigo
+  - Projectile
+  - Enemy

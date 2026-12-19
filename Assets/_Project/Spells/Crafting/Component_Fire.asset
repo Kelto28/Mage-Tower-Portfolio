@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 102480c5447fa1345893d9a5165b68ea, type: 3}
   m_Name: Component_Fire
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellComponent
-  displayName: Fuego
+  displayName: Fire
   color: {r: 1, g: 0.48, b: 0.18, a: 1}
   icon: {fileID: 0}
   formTemplate: {fileID: 11400000, guid: 2745a97b57055dc4f9a885ff0246f534, type: 2}
-  formName: Cono
+  formName: Cone
   formDamageMultiplier: 0.25
   damageType: 1
   baseDamage: 20
-  elementName: "\xEDgneo"
+  elementName: Fire
   specialEffects:
   - {fileID: 11400000, guid: 8cd144ff3cd716f4cb2f3d00b1b9e7fe, type: 2}
-  effectName: abrasador
+  effectName: Searing
   effectDamageMultiplier: 0.8
   effectExtraManaCost: 2
   effectExtraCooldown: 0

@@ -62,6 +62,6 @@ Assets/_Project/
 Tools/Blender/  script that builds the mage model
 ```
 
-Code, assets and object names are in English; the text the player sees in game is in Spanish.
+Everything is in English: code, assets, object names and the text the player sees in game.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together.

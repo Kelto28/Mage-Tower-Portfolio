@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 102480c5447fa1345893d9a5165b68ea, type: 3}
   m_Name: Component_Ice
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellComponent
-  displayName: Hielo
+  displayName: Ice
   color: {r: 0.6, g: 0.9, b: 1, a: 1}
   icon: {fileID: 0}
   formTemplate: {fileID: 11400000, guid: f7d32af4d97def74b897f4eab12570cf, type: 2}
-  formName: "Car\xE1mbano"
+  formName: Ice Lance
   formDamageMultiplier: 1
   damageType: 4
   baseDamage: 16
-  elementName: "g\xE9lido"
+  elementName: Ice
   specialEffects:
   - {fileID: 11400000, guid: 69807320f873629499fc6885c7602236, type: 2}
-  effectName: congelante
+  effectName: Freezing
   effectDamageMultiplier: 0.8
   effectExtraManaCost: 3
   effectExtraCooldown: 0.2

@@ -30,7 +30,7 @@ namespace MageTower.Arena
     [Serializable]
     public sealed class Wave
     {
-        [Tooltip("Shown on screen when the wave starts. Empty = \"Oleada N\".")]
+        [Tooltip("Shown on screen when the wave starts. Empty = \"Wave N\".")]
         public string title;
         public List<WaveSpawn> spawns = new List<WaveSpawn>();
 
@@ -110,7 +110,7 @@ namespace MageTower.Arena
         {
             if (waveNumber < 1 || waveNumber > waves.Count) return string.Empty;
             string title = waves[waveNumber - 1].title;
-            return string.IsNullOrEmpty(title) ? $"Oleada {waveNumber}" : title;
+            return string.IsNullOrEmpty(title) ? $"Wave {waveNumber}" : title;
         }
 
         private void Awake() => progress = new WaveProgress(waves.Count);

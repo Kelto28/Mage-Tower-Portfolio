@@ -18,7 +18,7 @@ namespace MageTower.UI
     public class MainMenu : MonoBehaviour
     {
         [Header("Game scene")]
-        [Tooltip("Scene loaded by \"Jugar\" (Play). It must be in the Build Profiles scene list.")]
+        [Tooltip("Scene loaded by \"Play\". It must be in the Build Profiles scene list.")]
         [SerializeField] private string gameSceneName = "Prototype";
         [Tooltip("Scene loaded by \"Arena\". Empty, or not in the Build Profiles list = no Arena button.")]
         [SerializeField] private string arenaSceneName = "Arena";

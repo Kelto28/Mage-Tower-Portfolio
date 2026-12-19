@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: Form_Beam
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Rayo
-  description: "Forma de crafteo: rayo instant\xE1neo que atraviesa hasta dos enemigos."
+  displayName: Beam
+  description: 'Crafting form: an instant beam that pierces up to two enemies.'
   icon: {fileID: 0}
   color: {r: 0.72, g: 0.48, b: 1, a: 1}
   manaCost: 12
@@ -26,4 +26,4 @@ MonoBehaviour:
   damageType: 0
   effects: []
   tags:
-  - Rayo
+  - Beam

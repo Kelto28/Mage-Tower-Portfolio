@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: EliteBurst
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: "R\xE1faga \xE9lite"
-  description: Tres misiles en abanico.
+  displayName: Elite Burst
+  description: 'Three missiles in a fan.'
   icon: {fileID: 0}
   color: {r: 0.85, g: 0.3, b: 1, a: 1}
   manaCost: 0
@@ -27,5 +27,5 @@ MonoBehaviour:
   effects:
   - {fileID: 11400000, guid: 1b6f3e0229738e241bc6a795f5e5c5da, type: 2}
   tags:
-  - Proyectil
-  - Enemigo
+  - Projectile
+  - Enemy

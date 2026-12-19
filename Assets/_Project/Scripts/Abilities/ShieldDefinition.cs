@@ -6,11 +6,11 @@ namespace MageTower.Abilities
     /// Tuning for a <see cref="SpellShield"/>. Kept as an asset so different shields (and, later,
     /// crafted ones with per-element blocking) are just different assets.
     /// </summary>
-    [CreateAssetMenu(fileName = "Escudo", menuName = "Mage Tower/Shield", order = 30)]
+    [CreateAssetMenu(fileName = "Shield", menuName = "Mage Tower/Shield", order = 30)]
     public sealed class ShieldDefinition : ScriptableObject
     {
         [Header("Display")]
-        [SerializeField] private string displayName = "Escudo arcano";
+        [SerializeField] private string displayName = "Arcane Shield";
         [SerializeField] private Color color = new Color(0.55f, 0.75f, 1f);
 
         [Header("Shape")]

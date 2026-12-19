@@ -27,7 +27,7 @@ namespace MageTower.Spells
     {
         [Header("Identity")]
         [Tooltip("Name the player sees.")]
-        [SerializeField] private string displayName = "Hechizo";
+        [SerializeField] private string displayName = "Spell";
         [Tooltip("Description for menus and tooltips.")]
         [TextArea(2, 4)]
         [SerializeField] private string description;

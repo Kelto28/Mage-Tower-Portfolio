@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: Beam
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Rayo
-  description: "Un rayo instant\xE1neo que atraviesa hasta dos enemigos (cada uno recibe menos da\xF1o) y se detiene en las paredes."
+  displayName: Beam
+  description: 'An instant beam that pierces up to two enemies (each takes less damage) and stops at walls.'
   icon: {fileID: 0}
   color: {r: 0.45, g: 0.8, b: 1, a: 1}
   manaCost: 12
@@ -28,4 +28,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae27753587da77b4d99cb2cb395024fe, type: 2}
   - {fileID: 11400000, guid: 4658fad1f6279e2479ca127adc297dff, type: 2}
   tags:
-  - Rayo
+  - Beam

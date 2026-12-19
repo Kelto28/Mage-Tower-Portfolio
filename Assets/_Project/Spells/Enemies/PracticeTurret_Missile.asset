@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5837fa856aec424c9a95fbb5ad6de82, type: 3}
   m_Name: PracticeTurret_Missile
   m_EditorClassIdentifier: MageTower.Runtime::MageTower.Spells.SpellDefinition
-  displayName: Misil de torreta
-  description: "Disparo lento de la torreta de pr\xE1ctica."
+  displayName: Turret Missile
+  description: 'Slow shot from the practice turret.'
   icon: {fileID: 0}
   color: {r: 1, g: 0.28, b: 0.22, a: 1}
   manaCost: 0
@@ -27,5 +27,5 @@ MonoBehaviour:
   effects:
   - {fileID: 11400000, guid: c3b7eb152645d20469ef4f0663403bb5, type: 2}
   tags:
-  - Proyectil
-  - Enemigo
+  - Projectile
+  - Enemy

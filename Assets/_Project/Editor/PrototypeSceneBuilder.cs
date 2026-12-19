@@ -837,7 +837,7 @@ namespace MageTower.EditorTools
             Part("Head", PrimitiveType.Sphere, visual, new Vector3(0f, 1.55f, 0f), new Vector3(0.42f, 0.42f, 0.42f), mats.Skin);
             Part("Left eye", PrimitiveType.Sphere, visual, new Vector3(-0.08f, 1.58f, 0.18f), Vector3.one * 0.06f, mats.Eyes);
             Part("Right eye", PrimitiveType.Sphere, visual, new Vector3(0.08f, 1.58f, 0.18f), Vector3.one * 0.06f, mats.Eyes);
-            Part("Ala del sombrero", PrimitiveType.Cylinder, visual, new Vector3(0f, 1.74f, 0f), new Vector3(0.8f, 0.025f, 0.8f), mats.Hat);
+            Part("Hat brim", PrimitiveType.Cylinder, visual, new Vector3(0f, 1.74f, 0f), new Vector3(0.8f, 0.025f, 0.8f), mats.Hat);
             Part("Sombrero 1", PrimitiveType.Cylinder, visual, new Vector3(0f, 1.9f, 0f), new Vector3(0.42f, 0.15f, 0.42f), mats.Hat);
             Part("Sombrero 2", PrimitiveType.Cylinder, visual, new Vector3(0f, 2.12f, -0.03f), new Vector3(0.28f, 0.1f, 0.28f), mats.Hat,
                 Quaternion.Euler(-10f, 0f, 0f));
@@ -1043,9 +1043,9 @@ namespace MageTower.EditorTools
             panel.sizeDelta = new Vector2(440f, 130f);
 
             ResourceBar healthBar = CreateBar("Health bar", panel, new Vector2(0f, 0f), new Vector2(440f, 34f),
-                new Color(0.86f, 0.2f, 0.22f), new Color(1f, 0.85f, 0.75f, 0.85f), "Vida  ", 0.25f, 18, font);
+                new Color(0.86f, 0.2f, 0.22f), new Color(1f, 0.85f, 0.75f, 0.85f), "Health  ", 0.25f, 18, font);
             ResourceBar manaBar = CreateBar("Mana bar", panel, new Vector2(0f, -44f), new Vector2(360f, 24f),
-                new Color(0.25f, 0.5f, 1f), new Color(0.75f, 0.85f, 1f, 0.85f), "Maná  ", 0f, 15, font);
+                new Color(0.25f, 0.5f, 1f), new Color(0.75f, 0.85f, 1f, 0.85f), "Mana  ", 0f, 15, font);
 
             // Blink charges.
             RectTransform chargesRow = CreateRect("Blink charges", panel);
@@ -1106,7 +1106,7 @@ namespace MageTower.EditorTools
             overlayGroup.blocksRaycasts = false;
             overlayGroup.interactable = false;
             Text deathText = CreateText("Text", overlay, font, 42, TextAnchor.MiddleCenter);
-            deathText.text = "Has caído...";
+            deathText.text = "You fell...";
             Stretch(deathText.rectTransform, 0f);
 
             var hud = canvasObject.AddComponent<PlayerHud>();

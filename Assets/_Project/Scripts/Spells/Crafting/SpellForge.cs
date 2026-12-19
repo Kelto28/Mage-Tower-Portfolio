@@ -20,7 +20,7 @@ namespace MageTower.Spells
 
         public static string ComposeName(SpellComponent form, SpellComponent element, SpellComponent effect)
         {
-            return $"{form.FormName} {element.ElementName} {effect.EffectName}";
+            return $"{effect.EffectName} {element.ElementName} {form.FormName}";
         }
 
         /// <summary>Returns null if a component is missing or the form has no template.</summary>
@@ -36,12 +36,12 @@ namespace MageTower.Spells
             extraEffects.AddRange(effect.SpecialEffects);
 
             string description =
-                $"Forma: {form.DisplayName}. Elemento: {element.DisplayName} ({damage:0.#} de daño). " +
-                $"Efecto: {effect.DisplayName}.";
+                $"Form: {form.DisplayName}. Element: {element.DisplayName} ({damage:0.#} damage). " +
+                $"Effect: {effect.DisplayName}.";
 
             return SpellDefinition.CreateVariant(form.FormTemplate, ComposeName(form, element, effect), description,
                 element.Color, element.DamageType, extraEffects, effect.EffectExtraManaCost, effect.EffectExtraCooldown,
-                new[] { "Crafteado", element.DisplayName });
+                new[] { "Crafted", element.DisplayName });
         }
 
         public static SpellDefinition Craft(IReadOnlyList<SpellComponent> components)
