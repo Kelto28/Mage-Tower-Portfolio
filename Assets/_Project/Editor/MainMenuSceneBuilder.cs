@@ -34,7 +34,7 @@ namespace MageTower.EditorTools
 
         /// <summary>Default "How to Play" text. Once generated, edit it directly on the Text in the scene.</summary>
         private const string HowToPlayText =
-            "<color=#F2C14E><b>Objetivo</b></color>\n" +
+            "<color=#F2C14E><b>Goal</b></color>\n" +
             "Explore the level with your mage. Watch your health and mana: the blink and spells cost mana, " +
             "which refills on its own a few seconds after you stop using it.\n\n" +
             "<color=#F2C14E><b>Controls</b></color>   (keyboard and mouse  /  gamepad)\n" +
